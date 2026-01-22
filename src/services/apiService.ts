@@ -73,24 +73,33 @@ export class ApiService {
     });
 
     if (!response.ok) {
-      throw new Error("Failed to sync expenses");
+      const errorText = await response.text();
+      console.error(`Sync failed with status ${response.status}: ${errorText}`);
+      throw new Error(
+        `Failed to sync expenses: ${response.status} ${errorText}`,
+      );
     }
   }
 
   // Check if server is reachable
   static async checkConnection(): Promise<boolean> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
     try {
       const response = await fetch(
         `${API_BASE_URL.replace("/api", "")}/health`,
         {
           method: "GET",
-          signal: AbortSignal.timeout(5000), // 5 second timeout
+          signal: controller.signal,
         },
       );
+      clearTimeout(timeoutId);
       return response.ok;
     } catch (error) {
       console.log("Connection check failed:", error);
       return false;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 }
