@@ -1,0 +1,171 @@
+import React, {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+} from "react";
+import { ApiService } from "../services/apiService";
+import { SyncService, SyncStatus } from "../services/syncService";
+import { saveExpenses } from "../storage/expenseStorage";
+import { Expense, MonthlySummary, YearlySummary } from "../types/expense";
+import {
+    calculateMonthlySummary,
+    calculateYearlySummary,
+} from "../utils/calculations";
+import { sortByDateDesc } from "../utils/date";
+
+interface ExpenseContextType {
+  expenses: Expense[];
+  isLoading: boolean;
+  syncStatus: SyncStatus;
+  addExpense: (expense: Omit<Expense, "id" | "createdAt">) => Promise<void>;
+  deleteExpense: (id: string) => Promise<void>;
+  getMonthlySummary: (monthKey: string) => MonthlySummary;
+  getYearlySummary: (year: number) => YearlySummary;
+  refreshExpenses: () => Promise<void>;
+  syncNow: () => Promise<void>;
+}
+
+const ExpenseContext = createContext<ExpenseContextType | undefined>(undefined);
+
+export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>({
+    isSyncing: false,
+    lastSync: null,
+    error: null,
+  });
+
+  const loadExpensesFromStorage = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const loadedExpenses = await SyncService.syncFromServer();
+      const sorted = loadedExpenses.sort((a, b) =>
+        sortByDateDesc(a.date, b.date),
+      );
+      setExpenses(sorted);
+
+      const status = await SyncService.getSyncStatus();
+      setSyncStatus(status);
+    } catch (error) {
+      console.error("Failed to load expenses:", error);
+      setExpenses([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadExpensesFromStorage();
+  }, [loadExpensesFromStorage]);
+
+  const addExpense = useCallback(
+    async (expenseData: Omit<Expense, "id" | "createdAt">) => {
+      const newExpense: Expense = {
+        ...expenseData,
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+        createdAt: new Date().toISOString(),
+      };
+
+      const updatedExpenses = [newExpense, ...expenses];
+      setExpenses(updatedExpenses);
+
+      try {
+        await saveExpenses(updatedExpenses);
+
+        ApiService.createExpense(newExpense).catch((error) => {
+          console.log("Background sync failed:", error.message);
+        });
+      } catch (error) {
+        console.error("Failed to save expense:", error);
+        setExpenses(expenses);
+        throw error;
+      }
+    },
+    [expenses],
+  );
+
+  const deleteExpense = useCallback(
+    async (id: string) => {
+      const updatedExpenses = expenses.filter((exp) => exp.id !== id);
+      setExpenses(updatedExpenses);
+
+      try {
+        await saveExpenses(updatedExpenses);
+
+        ApiService.deleteExpense(id).catch((error) => {
+          console.log("Background delete sync failed:", error.message);
+        });
+      } catch (error) {
+        console.error("Failed to delete expense:", error);
+        setExpenses(expenses);
+        throw error;
+      }
+    },
+    [expenses],
+  );
+
+  const getMonthlySummary = useCallback(
+    (monthKey: string): MonthlySummary => {
+      return calculateMonthlySummary(expenses, monthKey);
+    },
+    [expenses],
+  );
+
+  const getYearlySummary = useCallback(
+    (year: number): YearlySummary => {
+      return calculateYearlySummary(expenses, year);
+    },
+    [expenses],
+  );
+
+  const refreshExpenses = useCallback(async () => {
+    await loadExpensesFromStorage();
+  }, [loadExpensesFromStorage]);
+
+  const syncNow = useCallback(async () => {
+    try {
+      setSyncStatus((prev) => ({ ...prev, isSyncing: true }));
+      const syncedExpenses = await SyncService.fullSync();
+      const sorted = syncedExpenses.sort((a, b) =>
+        sortByDateDesc(a.date, b.date),
+      );
+      setExpenses(sorted);
+
+      const status = await SyncService.getSyncStatus();
+      setSyncStatus(status);
+    } catch (error) {
+      console.error("Manual sync failed:", error);
+      const status = await SyncService.getSyncStatus();
+      setSyncStatus(status);
+    }
+  }, []);
+
+  const value: ExpenseContextType = {
+    expenses,
+    isLoading,
+    syncStatus,
+    addExpense,
+    deleteExpense,
+    getMonthlySummary,
+    getYearlySummary,
+    refreshExpenses,
+    syncNow,
+  };
+
+  return (
+    <ExpenseContext.Provider value={value}>{children}</ExpenseContext.Provider>
+  );
+};
+
+export const useExpenses = (): ExpenseContextType => {
+  const context = useContext(ExpenseContext);
+  if (context === undefined) {
+    throw new Error("useExpenses must be used within an ExpenseProvider");
+  }
+  return context;
+};

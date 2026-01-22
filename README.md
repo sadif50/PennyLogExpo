@@ -1,50 +1,204 @@
-# Welcome to your Expo app 👋
+# 💰 PennyLog
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A personal expense tracking mobile app built with React Native + Expo. Track your daily expenses, analyze spending patterns, and manage your finances - fully offline!
 
-## Get started
+## ✨ Features
 
-1. Install dependencies
+- ✅ **Add Expenses** - Log expenses with amount, category, date, and notes
+- 📊 **Analytics Dashboard** - View monthly and yearly spending charts
+- 🗂️ **Category Tracking** - Organize expenses by Food, Transport, Rent, Shopping, Bills, and Others
+- 📱 **Offline First** - All data stored locally using AsyncStorage
+- 🎨 **Beautiful UI** - Modern, intuitive interface with category-specific colors
+- 📈 **Visual Charts** - Pie charts and bar charts for spending analysis
+- 🔍 **Filter & Search** - Filter expenses by month and year
 
-   ```bash
-   npm install
-   ```
+## 🛠️ Tech Stack
 
-2. Start the app
+- **React Native** - Mobile framework
+- **Expo** - Development platform
+- **TypeScript** - Type safety
+- **Expo Router** - File-based navigation
+- **Context API** - State management
+- **AsyncStorage** - Offline data persistence
+- **react-native-chart-kit** - Data visualization
+- **dayjs** - Date manipulation
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## 📦 Installation
 
 ```bash
-npm run reset-project
+# Install dependencies
+npm install
+
+# Start the development server
+npm start
+
+# Run on iOS
+npm run ios
+
+# Run on Android
+npm run android
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 📂 Project Structure
 
-## Learn more
+```
+app/
+├── _layout.tsx              # Root layout with ExpenseProvider
+├── (tabs)/
+│   ├── _layout.tsx          # Tab navigation
+│   ├── index.tsx            # Home screen (current month summary)
+│   ├── add-expense.tsx      # Add expense form
+│   ├── expenses.tsx         # All expenses with filters
+│   └── analytics.tsx        # Charts and analytics
 
-To learn more about developing your project with Expo, look at the following resources:
+src/
+├── components/
+│   ├── ExpenseForm.tsx      # Form for adding expenses
+│   ├── ExpenseItem.tsx      # Individual expense card
+│   ├── CategoryPicker.tsx   # Category selector
+│   ├── SummaryCard.tsx      # Summary display card
+│   └── charts/
+│       ├── CategoryPieChart.tsx  # Pie chart component
+│       └── MonthlyBarChart.tsx   # Bar chart component
+├── context/
+│   └── ExpenseContext.tsx   # Global expense state
+├── storage/
+│   └── expenseStorage.ts    # AsyncStorage operations
+├── utils/
+│   ├── date.ts              # Date formatting utilities
+│   ├── calculations.ts      # Business logic & calculations
+│   └── constants.ts         # Categories, colors, icons
+└── types/
+    └── expense.ts           # TypeScript type definitions
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 🎯 Key Concepts
 
-## Join the community
+### Offline-First Architecture
 
-Join our community of developers creating universal apps.
+- All data persists in AsyncStorage
+- No network required
+- Instant UI updates with optimistic rendering
+- Safe error handling for corrupted storage
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### State Management
+
+- Context API provides global expense state
+- Automatic sorting by date
+- Real-time calculation of summaries
+- Efficient data filtering
+
+### Type Safety
+
+- Full TypeScript coverage
+- Strict type definitions for expenses
+- Category enums prevent typos
+- Interface-driven development
+
+## 🎨 Categories
+
+Each category has a unique color and icon:
+
+- 🍔 **Food** - #FF6B6B
+- 🚗 **Transport** - #4ECDC4
+- 🏠 **Rent** - #45B7D1
+- 🛍️ **Shopping** - #FFA07A
+- 💡 **Bills** - #98D8C8
+- 📌 **Others** - #C7CEEA
+
+## 📱 Screens
+
+### Home
+
+- Current month spending summary
+- Top 3 categories breakdown
+- Recent 5 expenses
+- Quick access to add expense
+
+### Add Expense
+
+- Amount input (required)
+- Category selector (horizontal scroll)
+- Date picker (defaults to today)
+- Optional note field
+
+### Expenses
+
+- All expenses sorted by date
+- Month filter (All, or specific months)
+- Delete functionality with confirmation
+- Empty state for new users
+
+### Analytics
+
+- Current month pie chart
+- Yearly spending overview
+- Year selector for multiple years
+- Monthly bar chart showing trends
+- Category-wise breakdown with percentages
+
+## 🔧 Utilities
+
+### Date Utils
+
+- Format dates for display
+- Get month/year keys
+- Filter expenses by time period
+- Sort by date
+
+### Calculations
+
+- Monthly summaries
+- Yearly summaries
+- Category totals with percentages
+- Currency formatting
+- Unique month/year extraction
+
+## 🚀 Usage
+
+1. **Add an Expense**
+   - Tap "Add" tab
+   - Enter amount
+   - Select category
+   - Choose date (optional)
+   - Add note (optional)
+   - Tap "Add Expense"
+
+2. **View Expenses**
+   - Tap "Expenses" tab
+   - Filter by month or view all
+   - Swipe to delete (with confirmation)
+
+3. **Analyze Spending**
+   - Tap "Analytics" tab
+   - View current month pie chart
+   - Switch years for historical data
+   - Check monthly bar chart for trends
+
+## 🔐 Data Privacy
+
+- **100% Offline** - No data leaves your device
+- **No Authentication** - Single user design
+- **No Backend** - All processing on device
+- **Local Storage** - AsyncStorage encryption available
+
+## 🧪 Production Ready
+
+- ✅ Type-safe codebase
+- ✅ Error handling
+- ✅ Empty state handling
+- ✅ Loading states
+- ✅ Optimistic UI updates
+- ✅ Input validation
+- ✅ Confirmation dialogs
+- ✅ Consistent styling
+- ✅ No magic numbers
+- ✅ Reusable components
+
+## 📝 License
+
+MIT
+
+---
+
+Built with ❤️ using React Native + Expo
