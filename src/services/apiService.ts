@@ -10,7 +10,11 @@ export class ApiService {
     if (!response.ok) {
       throw new Error("Failed to fetch expenses from server");
     }
-    return response.json();
+    const data = await response.json();
+    return data.map((item: any) => ({
+      ...item,
+      amount: parseFloat(item.amount), // Ensure amount is a number
+    }));
   }
 
   // Create expense on server
@@ -26,7 +30,11 @@ export class ApiService {
     if (!response.ok) {
       throw new Error("Failed to create expense on server");
     }
-    return response.json();
+    const data = await response.json();
+    return {
+      ...data,
+      amount: parseFloat(data.amount),
+    };
   }
 
   // Update expense on server
@@ -45,7 +53,11 @@ export class ApiService {
     if (!response.ok) {
       throw new Error("Failed to update expense on server");
     }
-    return response.json();
+    const data = await response.json();
+    return {
+      ...data,
+      amount: parseFloat(data.amount),
+    };
   }
 
   // Delete expense on server
