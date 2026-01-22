@@ -1,4 +1,5 @@
 import { useAuth } from "@/src/context/AuthContext";
+import { useExpenses } from "@/src/context/ExpenseContext";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
@@ -18,6 +19,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { signIn, isLoading } = useAuth();
+  const { onAuthSuccess } = useExpenses();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -27,6 +29,7 @@ export default function LoginScreen() {
 
     try {
       await signIn({ email: email.trim(), password });
+      await onAuthSuccess();
       router.replace("/(tabs)");
     } catch (error) {
       Alert.alert(

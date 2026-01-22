@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { ApiService } from "../services/apiService";
 import { SyncService, SyncStatus } from "../services/syncService";
-import { saveExpenses } from "../storage/expenseStorage";
+import { loadExpenses, saveExpenses } from "../storage/expenseStorage";
 import { Expense, MonthlySummary, YearlySummary } from "../types/expense";
 import {
     calculateMonthlySummary,
@@ -25,6 +25,7 @@ interface ExpenseContextType {
   getYearlySummary: (year: number) => YearlySummary;
   refreshExpenses: () => Promise<void>;
   syncNow: () => Promise<void>;
+  onAuthSuccess: () => Promise<void>;
 }
 
 const ExpenseContext = createContext<ExpenseContextType | undefined>(undefined);
@@ -43,8 +44,9 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
   const loadExpensesFromStorage = useCallback(async () => {
     try {
       setIsLoading(true);
-      const loadedExpenses = await SyncService.syncFromServer();
-      const sorted = loadedExpenses.sort((a, b) =>
+      // Just load from local storage on mount, don't sync
+      const localExpenses = await loadExpenses();
+      const sorted = localExpenses.sort((a, b) =>
         sortByDateDesc(a.date, b.date),
       );
       setExpenses(sorted);
@@ -145,6 +147,25 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, []);
 
+  const onAuthSuccess = useCallback(async () => {
+    console.log("🔄 Syncing expenses after authentication...");
+    try {
+      setIsLoading(true);
+      const syncedExpenses = await SyncService.fullSync();
+      const sorted = syncedExpenses.sort((a, b) =>
+        sortByDateDesc(a.date, b.date),
+      );
+      setExpenses(sorted);
+
+      const status = await SyncService.getSyncStatus();
+      setSyncStatus(status);
+    } catch (error) {
+      console.error("Auth sync failed:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   const value: ExpenseContextType = {
     expenses,
     isLoading,
@@ -155,6 +176,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
     getYearlySummary,
     refreshExpenses,
     syncNow,
+    onAuthSuccess,
   };
 
   return (
