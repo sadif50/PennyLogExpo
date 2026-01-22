@@ -23,7 +23,11 @@ export const loadExpenses = async (): Promise<Expense[]> => {
       console.warn("Corrupted storage data, resetting to empty array");
       return [];
     }
-    return parsed;
+    // Ensure all expenses have createdAt field (for backward compatibility)
+    return parsed.map((expense: any) => ({
+      ...expense,
+      createdAt: expense.createdAt || expense.date || new Date().toISOString(),
+    }));
   } catch (error) {
     console.error("Error loading expenses:", error);
     return [];

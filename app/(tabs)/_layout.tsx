@@ -1,13 +1,22 @@
 import { Tabs } from "expo-router";
 import React from "react";
+import { TouchableOpacity } from "react-native";
 
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useAuth } from "@/src/context/AuthContext";
+import { router } from "expo-router";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.replace("/(auth)/login");
+  };
 
   return (
     <Tabs
@@ -15,6 +24,15 @@ export default function TabLayout() {
         tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
         headerShown: true,
         tabBarButton: HapticTab,
+        headerRight: () => (
+          <TouchableOpacity onPress={handleSignOut} style={{ marginRight: 16 }}>
+            <IconSymbol
+              size={24}
+              name="rectangle.portrait.and.arrow.right"
+              color={Colors[colorScheme ?? "light"].tint}
+            />
+          </TouchableOpacity>
+        ),
       }}
     >
       <Tabs.Screen

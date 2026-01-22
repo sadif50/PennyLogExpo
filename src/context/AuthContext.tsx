@@ -1,0 +1,103 @@
+import React, {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+} from "react";
+import { AuthService } from "../services/authService";
+import { SignInRequest, SignUpRequest, User } from "../types/user";
+
+interface AuthContextType {
+  user: User | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  signUp: (data: SignUpRequest) => Promise<void>;
+  signIn: (data: SignInRequest) => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Check authentication on mount
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const checkAuth = async () => {
+    try {
+      const isAuth = await AuthService.isAuthenticated();
+      if (!isAuth) {
+        setUser(null);
+      }
+      // Note: We don't fetch user data here, we'll set it on login
+      // In a real app, you might want to validate the token and fetch user data
+    } catch (error) {
+      console.error("Auth check failed:", error);
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const signUp = useCallback(async (data: SignUpRequest) => {
+    try {
+      setIsLoading(true);
+      const response = await AuthService.signUp(data);
+      setUser(response.user);
+    } catch (error) {
+      console.error("Sign up failed:", error);
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const signIn = useCallback(async (data: SignInRequest) => {
+    try {
+      setIsLoading(true);
+      const response = await AuthService.signIn(data);
+      setUser(response.user);
+    } catch (error) {
+      console.error("Sign in failed:", error);
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await AuthService.removeToken();
+      setUser(null);
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      throw error;
+    }
+  }, []);
+
+  const value: AuthContextType = {
+    user,
+    isLoading,
+    isAuthenticated: user !== null,
+    signUp,
+    signIn,
+    signOut,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
+
+export const useAuth = (): AuthContextType => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+};

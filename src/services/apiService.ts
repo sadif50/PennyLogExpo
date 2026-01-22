@@ -1,12 +1,22 @@
 import { Expense } from "../types/expense";
-import { API_BASE_URL, API_ENDPOINTS, USER_ID } from "../utils/apiConfig";
+import { API_BASE_URL, API_ENDPOINTS } from "../utils/apiConfig";
+import { AuthService } from "./authService";
 
 export class ApiService {
+  // Get authorization header
+  private static async getAuthHeaders(): Promise<HeadersInit> {
+    const token = await AuthService.getToken();
+    return {
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
+    };
+  }
+
   // Fetch all expenses from server
   static async fetchExpenses(): Promise<Expense[]> {
-    const response = await fetch(
-      `${API_BASE_URL}${API_ENDPOINTS.EXPENSES}?userId=${USER_ID}`,
-    );
+    const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.EXPENSES}`, {
+      headers: await this.getAuthHeaders(),
+    });
     if (!response.ok) {
       throw new Error("Failed to fetch expenses from server");
     }
@@ -21,10 +31,8 @@ export class ApiService {
   static async createExpense(expense: Expense): Promise<Expense> {
     const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.EXPENSES}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ ...expense, userId: USER_ID }),
+      headers: await this.getAuthHeaders(),
+      body: JSON.stringify(expense),
     });
 
     if (!response.ok) {
@@ -43,10 +51,8 @@ export class ApiService {
       `${API_BASE_URL}${API_ENDPOINTS.EXPENSES}/${expense.id}`,
       {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ...expense, userId: USER_ID }),
+        headers: await this.getAuthHeaders(),
+        body: JSON.stringify(expense),
       },
     );
 
@@ -63,9 +69,10 @@ export class ApiService {
   // Delete expense on server
   static async deleteExpense(id: string): Promise<void> {
     const response = await fetch(
-      `${API_BASE_URL}${API_ENDPOINTS.EXPENSES}/${id}?userId=${USER_ID}`,
+      `${API_BASE_URL}${API_ENDPOINTS.EXPENSES}/${id}`,
       {
         method: "DELETE",
+        headers: await this.getAuthHeaders(),
       },
     );
 
@@ -78,10 +85,8 @@ export class ApiService {
   static async syncExpenses(expenses: Expense[]): Promise<void> {
     const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.SYNC}`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ expenses, userId: USER_ID }),
+      headers: await this.getAuthHeaders(),
+      body: JSON.stringify({ expenses }),
     });
 
     if (!response.ok) {
