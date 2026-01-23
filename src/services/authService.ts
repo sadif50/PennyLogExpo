@@ -1,8 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AuthResponse, SignInRequest, SignUpRequest } from "../types/user";
+import {
+  AuthResponse,
+  SignInRequest,
+  SignUpRequest,
+  User,
+} from "../types/user";
 import { API_BASE_URL } from "../utils/apiConfig";
 
 const TOKEN_KEY = "@pennylog_auth_token";
+const USER_KEY = "@pennylog_user_data";
 
 export class AuthService {
   // Sign up new user
@@ -25,6 +31,7 @@ export class AuthService {
 
     const data = await response.json();
     await this.saveToken(data.token);
+    await this.saveUser(data.user);
     return data;
   }
 
@@ -48,6 +55,7 @@ export class AuthService {
 
     const data = await response.json();
     await this.saveToken(data.token);
+    await this.saveUser(data.user);
     return data;
   }
 
@@ -56,14 +64,26 @@ export class AuthService {
     await AsyncStorage.setItem(TOKEN_KEY, token);
   }
 
+  // Save user data to storage
+  static async saveUser(user: User): Promise<void> {
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
+  }
+
   // Get token from storage
   static async getToken(): Promise<string | null> {
     return AsyncStorage.getItem(TOKEN_KEY);
   }
 
+  // Get user data from storage
+  static async getUser(): Promise<User | null> {
+    const userData = await AsyncStorage.getItem(USER_KEY);
+    return userData ? JSON.parse(userData) : null;
+  }
+
   // Remove token from storage (logout)
   static async removeToken(): Promise<void> {
     await AsyncStorage.removeItem(TOKEN_KEY);
+    await AsyncStorage.removeItem(USER_KEY);
   }
 
   // Check if user is authenticated

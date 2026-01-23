@@ -33,11 +33,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const checkAuth = async () => {
     try {
       const isAuth = await AuthService.isAuthenticated();
-      if (!isAuth) {
+      if (isAuth) {
+        // Restore user data from storage
+        const userData = await AuthService.getUser();
+        if (userData) {
+          setUser(userData);
+        } else {
+          // Token exists but no user data, clear everything
+          await AuthService.removeToken();
+          setUser(null);
+        }
+      } else {
         setUser(null);
       }
-      // Note: We don't fetch user data here, we'll set it on login
-      // In a real app, you might want to validate the token and fetch user data
     } catch (error) {
       console.error("Auth check failed:", error);
       setUser(null);
