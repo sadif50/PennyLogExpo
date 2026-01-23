@@ -254,6 +254,9 @@ export default function SettingsScreen() {
             <Text style={styles.aboutText}>
               • Set Balance: Replaces current balance with new amount
             </Text>
+            <Text style={styles.aboutText}>
+              • Sync Button: Syncs your data with the cloud server
+            </Text>
           </View>
         </View>
 
