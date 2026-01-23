@@ -24,6 +24,9 @@ const MAPPING = {
   "plus.circle.fill": "add-circle",
   "list.bullet": "list",
   "chart.bar.fill": "bar-chart",
+  gear: "settings",
+  "gearshape.fill": "settings",
+  "rectangle.portrait.and.arrow.right": "logout",
 } as IconMapping;
 
 /**

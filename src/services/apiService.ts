@@ -1,4 +1,5 @@
 import { Expense } from "../types/expense";
+import { Settings } from "../types/settings";
 import { API_BASE_URL, API_ENDPOINTS } from "../utils/apiConfig";
 import { AuthService } from "./authService";
 
@@ -118,5 +119,46 @@ export class ApiService {
     } finally {
       clearTimeout(timeoutId);
     }
+  }
+
+  // Fetch user settings from server
+  static async fetchSettings(): Promise<Settings> {
+    const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.SETTINGS}`, {
+      headers: await this.getAuthHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch settings from server");
+    }
+    const data = await response.json();
+    return {
+      monthlyBudget: parseFloat(data.monthlyBudget || "0"),
+      depositBalance: parseFloat(data.depositBalance || "0"),
+      currentMonth: data.currentMonth,
+      lastUpdated: data.lastUpdated,
+    };
+  }
+
+  // Update user settings on server
+  static async updateSettings(settings: Settings): Promise<Settings> {
+    const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.SETTINGS}`, {
+      method: "PUT",
+      headers: await this.getAuthHeaders(),
+      body: JSON.stringify({
+        monthlyBudget: settings.monthlyBudget,
+        depositBalance: settings.depositBalance,
+        currentMonth: settings.currentMonth,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to update settings on server");
+    }
+    const data = await response.json();
+    return {
+      monthlyBudget: parseFloat(data.monthlyBudget || "0"),
+      depositBalance: parseFloat(data.depositBalance || "0"),
+      currentMonth: data.currentMonth,
+      lastUpdated: data.lastUpdated,
+    };
   }
 }

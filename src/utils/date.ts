@@ -47,3 +47,29 @@ export const getAllMonthsInYear = (year: number): string[] => {
   }
   return months;
 };
+
+export const isToday = (date: string): boolean => {
+  return dayjs(date).isSame(dayjs(), "day");
+};
+
+export const isYesterday = (date: string): boolean => {
+  return dayjs(date).isSame(dayjs().subtract(1, "day"), "day");
+};
+
+export const isThisWeek = (date: string): boolean => {
+  const weekStart = dayjs().startOf("week");
+  const weekEnd = dayjs().endOf("week");
+  return (
+    (dayjs(date).isAfter(weekStart) && dayjs(date).isBefore(weekEnd)) ||
+    dayjs(date).isSame(weekStart, "day") ||
+    dayjs(date).isSame(weekEnd, "day")
+  );
+};
+
+export const isThisMonth = (date: string): boolean => {
+  return dayjs(date).isSame(dayjs(), "month");
+};
+
+export const isThisYear = (date: string): boolean => {
+  return dayjs(date).isSame(dayjs(), "year");
+};

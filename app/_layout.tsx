@@ -11,6 +11,7 @@ import "react-native-reanimated";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
 import { ExpenseProvider } from "@/src/context/ExpenseContext";
+import { SettingsProvider } from "@/src/context/SettingsContext";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -50,9 +51,11 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <ExpenseProvider>
-        <RootNavigator />
-      </ExpenseProvider>
+      <SettingsProvider>
+        <ExpenseProvider>
+          <RootNavigator />
+        </ExpenseProvider>
+      </SettingsProvider>
     </AuthProvider>
   );
 }

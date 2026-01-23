@@ -2,11 +2,22 @@ import { ExpenseItem } from "@/src/components/ExpenseItem";
 import { SummaryCard } from "@/src/components/SummaryCard";
 import { SyncButton } from "@/src/components/SyncButton";
 import { useExpenses } from "@/src/context/ExpenseContext";
-import { getCategoryTotals } from "@/src/utils/calculations";
+import { useSettings } from "@/src/context/SettingsContext";
+import {
+  calculateMonthlySummary,
+  calculateTotalForPeriod,
+  getCategoryTotals,
+} from "@/src/utils/calculations";
 import { CATEGORY_COLORS } from "@/src/utils/constants";
-import { getCurrentMonthKey, getMonthName } from "@/src/utils/date";
+import {
+  getCurrentMonthKey,
+  getMonthName,
+  isThisWeek,
+  isToday,
+  isYesterday,
+} from "@/src/utils/date";
 import { router } from "expo-router";
-import React from "react";
+import React, { useEffect } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -17,12 +28,48 @@ import {
 
 export default function HomeScreen() {
   const { getMonthlySummary, expenses } = useExpenses();
+  const { settings, checkAndRolloverMonth } = useSettings();
   const currentMonth = getCurrentMonthKey();
   const monthlySummary = getMonthlySummary(currentMonth);
   const categoryTotals = getCategoryTotals(
     monthlySummary.byCategory,
     monthlySummary.total,
   );
+
+  // Check if we need to rollover to a new month
+  useEffect(() => {
+    const checkMonthRollover = async () => {
+      if (settings.currentMonth && settings.currentMonth !== currentMonth) {
+        // Calculate last month's remaining balance
+        const lastMonthSummary = calculateMonthlySummary(
+          expenses,
+          settings.currentMonth,
+        );
+        const lastMonthRemainingBalance =
+          settings.depositBalance - lastMonthSummary.total;
+
+        // Rollover to new month with remaining balance
+        await checkAndRolloverMonth(currentMonth, lastMonthRemainingBalance);
+      }
+    };
+
+    checkMonthRollover();
+  }, [
+    currentMonth,
+    settings.currentMonth,
+    settings.depositBalance,
+    expenses,
+    checkAndRolloverMonth,
+  ]);
+
+  // Calculate period totals
+  const todayTotal = calculateTotalForPeriod(expenses, isToday);
+  const yesterdayTotal = calculateTotalForPeriod(expenses, isYesterday);
+  const thisWeekTotal = calculateTotalForPeriod(expenses, isThisWeek);
+
+  // Calculate remaining budget and balance
+  const remainingBudget = settings.monthlyBudget - monthlySummary.total;
+  const remainingBalance = settings.depositBalance - monthlySummary.total;
 
   const recentExpenses = expenses
     .filter((exp) => exp.date.startsWith(currentMonth))
@@ -46,6 +93,103 @@ export default function HomeScreen() {
         subtitle={`${monthlySummary.count} transactions`}
         color="#007AFF"
       />
+
+      <View style={styles.periodSummaryContainer}>
+        <View style={styles.periodCard}>
+          <Text style={styles.periodLabel}>Today</Text>
+          <Text style={styles.periodAmount}>${todayTotal.toFixed(2)}</Text>
+        </View>
+        <View style={styles.periodCard}>
+          <Text style={styles.periodLabel}>Yesterday</Text>
+          <Text style={styles.periodAmount}>${yesterdayTotal.toFixed(2)}</Text>
+        </View>
+        <View style={styles.periodCard}>
+          <Text style={styles.periodLabel}>This Week</Text>
+          <Text style={styles.periodAmount}>${thisWeekTotal.toFixed(2)}</Text>
+        </View>
+      </View>
+
+      {settings.monthlyBudget > 0 && (
+        <View style={styles.budgetSection}>
+          <View style={styles.budgetCard}>
+            <View style={styles.budgetHeader}>
+              <Text style={styles.budgetTitle}>Monthly Budget</Text>
+              <TouchableOpacity onPress={() => router.push("/settings")}>
+                <Text style={styles.editLink}>Edit</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.budgetRow}>
+              <View style={styles.budgetItem}>
+                <Text style={styles.budgetLabel}>Budget</Text>
+                <Text style={styles.budgetValue}>
+                  ${settings.monthlyBudget.toFixed(2)}
+                </Text>
+              </View>
+              <View style={styles.budgetItem}>
+                <Text style={styles.budgetLabel}>Spent</Text>
+                <Text style={styles.budgetValue}>
+                  ${monthlySummary.total.toFixed(2)}
+                </Text>
+              </View>
+              <View style={styles.budgetItem}>
+                <Text style={styles.budgetLabel}>Remaining</Text>
+                <Text
+                  style={[
+                    styles.budgetValue,
+                    remainingBudget < 0
+                      ? styles.budgetNegative
+                      : styles.budgetPositive,
+                  ]}
+                >
+                  ${remainingBudget.toFixed(2)}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      )}
+
+      {settings.depositBalance > 0 && (
+        <View style={styles.depositSection}>
+          <View style={styles.depositCard}>
+            <View style={styles.depositHeader}>
+              <Text style={styles.depositTitle}>
+                Deposit Balance (Cash in Hand)
+              </Text>
+              <TouchableOpacity onPress={() => router.push("/settings")}>
+                <Text style={styles.editLink}>Edit</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.depositRow}>
+              <View style={styles.depositItem}>
+                <Text style={styles.depositLabel}>Initial</Text>
+                <Text style={styles.depositValue}>
+                  ${settings.depositBalance.toFixed(2)}
+                </Text>
+              </View>
+              <View style={styles.depositItem}>
+                <Text style={styles.depositLabel}>Spent</Text>
+                <Text style={styles.depositValue}>
+                  ${monthlySummary.total.toFixed(2)}
+                </Text>
+              </View>
+              <View style={styles.depositItem}>
+                <Text style={styles.depositLabel}>Balance</Text>
+                <Text
+                  style={[
+                    styles.depositValue,
+                    remainingBalance < 0
+                      ? styles.depositNegative
+                      : styles.depositPositive,
+                  ]}
+                >
+                  ${remainingBalance.toFixed(2)}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      )}
 
       {categoryTotals.length > 0 && (
         <View style={styles.categorySection}>
@@ -220,5 +364,143 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+  },
+  periodSummaryContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 16,
+    gap: 8,
+  },
+  periodCard: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 12,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  periodLabel: {
+    fontSize: 12,
+    color: "#666",
+    marginBottom: 6,
+    fontWeight: "500",
+  },
+  periodAmount: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1a1a1a",
+  },
+  budgetSection: {
+    marginBottom: 16,
+  },
+  budgetCard: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  budgetHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  budgetTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#1a1a1a",
+  },
+  editLink: {
+    fontSize: 14,
+    color: "#007AFF",
+    fontWeight: "500",
+  },
+  budgetRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  budgetItem: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 8,
+    backgroundColor: "#f5f5f5",
+    borderRadius: 8,
+  },
+  budgetLabel: {
+    fontSize: 12,
+    color: "#666",
+    marginBottom: 4,
+  },
+  budgetValue: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1a1a1a",
+  },
+  budgetPositive: {
+    color: "#34C759",
+  },
+  budgetNegative: {
+    color: "#FF3B30",
+  },
+  depositSection: {
+    marginBottom: 16,
+  },
+  depositCard: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  depositHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  depositTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#1a1a1a",
+  },
+  depositRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  depositItem: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 8,
+    backgroundColor: "#f5f5f5",
+    borderRadius: 8,
+  },
+  depositLabel: {
+    fontSize: 12,
+    color: "#666",
+    marginBottom: 4,
+  },
+  depositValue: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1a1a1a",
+  },
+  depositPositive: {
+    color: "#34C759",
+  },
+  depositNegative: {
+    color: "#FF3B30",
   },
 });

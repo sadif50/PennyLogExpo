@@ -9,6 +9,7 @@ export const API_BASE_URL = "https://pennylogbd.netlify.app/api";
 export const API_ENDPOINTS = {
   EXPENSES: "/expenses",
   SYNC: "/expenses/sync",
+  SETTINGS: "/settings",
 };
 
 export const USER_ID = "default_user"; // Can be enhanced with auth later

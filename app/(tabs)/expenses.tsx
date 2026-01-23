@@ -1,28 +1,55 @@
 import { ExpenseItem } from "@/src/components/ExpenseItem";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { Expense } from "@/src/types/expense";
-import { getUniqueMonths } from "@/src/utils/calculations";
-import { getMonthName, isInMonth } from "@/src/utils/date";
+import {
+  isThisMonth,
+  isThisWeek,
+  isThisYear,
+  isToday,
+  isYesterday,
+} from "@/src/utils/date";
 import React, { useState } from "react";
 import {
-    Alert,
-    FlatList,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+
+type FilterType = "all" | "today" | "yesterday" | "week" | "month" | "year";
 
 export default function ExpensesScreen() {
   const { expenses, deleteExpense, isLoading } = useExpenses();
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
+  const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
 
-  const months = getUniqueMonths(expenses);
-  const displayMonth = selectedMonth || (months.length > 0 ? months[0] : null);
+  const filters: { key: FilterType; label: string }[] = [
+    { key: "all", label: "All" },
+    { key: "today", label: "Today" },
+    { key: "yesterday", label: "Yesterday" },
+    { key: "week", label: "This Week" },
+    { key: "month", label: "This Month" },
+    { key: "year", label: "This Year" },
+  ];
 
-  const filteredExpenses = displayMonth
-    ? expenses.filter((exp) => isInMonth(exp.date, displayMonth))
-    : expenses;
+  const filteredExpenses = expenses.filter((exp) => {
+    switch (selectedFilter) {
+      case "today":
+        return isToday(exp.date);
+      case "yesterday":
+        return isYesterday(exp.date);
+      case "week":
+        return isThisWeek(exp.date);
+      case "month":
+        return isThisMonth(exp.date);
+      case "year":
+        return isThisYear(exp.date);
+      case "all":
+      default:
+        return true;
+    }
+  });
 
   const handleDelete = (id: string) => {
     Alert.alert(
@@ -49,38 +76,45 @@ export default function ExpensesScreen() {
     <ExpenseItem expense={item} onDelete={handleDelete} />
   );
 
+  const total = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+
   return (
     <View style={styles.container}>
-      {months.length > 0 && (
-        <View style={styles.filterContainer}>
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            data={[null, ...months]}
-            keyExtractor={(item) => item || "all"}
-            renderItem={({ item }) => {
-              const isSelected = displayMonth === item;
-              return (
-                <TouchableOpacity
+      <View style={styles.filterContainer}>
+        <FlatList
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          data={filters}
+          keyExtractor={(item) => item.key}
+          renderItem={({ item }) => {
+            const isSelected = selectedFilter === item.key;
+            return (
+              <TouchableOpacity
+                style={[
+                  styles.filterButton,
+                  isSelected && styles.filterButtonActive,
+                ]}
+                onPress={() => setSelectedFilter(item.key)}
+              >
+                <Text
                   style={[
-                    styles.filterButton,
-                    isSelected && styles.filterButtonActive,
+                    styles.filterText,
+                    isSelected && styles.filterTextActive,
                   ]}
-                  onPress={() => setSelectedMonth(item)}
                 >
-                  <Text
-                    style={[
-                      styles.filterText,
-                      isSelected && styles.filterTextActive,
-                    ]}
-                  >
-                    {item ? getMonthName(item) : "All"}
-                  </Text>
-                </TouchableOpacity>
-              );
-            }}
-            contentContainerStyle={styles.filterList}
-          />
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          }}
+          contentContainerStyle={styles.filterList}
+        />
+      </View>
+
+      {filteredExpenses.length > 0 && (
+        <View style={styles.totalContainer}>
+          <Text style={styles.totalLabel}>Total:</Text>
+          <Text style={styles.totalAmount}>${total.toFixed(2)}</Text>
         </View>
       )}
 
@@ -157,5 +191,25 @@ const styles = StyleSheet.create({
   emptySubtext: {
     fontSize: 14,
     color: "#ccc",
+  },
+  totalContainer: {
+    backgroundColor: "#fff",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e0e0e0",
+  },
+  totalLabel: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#1a1a1a",
+  },
+  totalAmount: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#007AFF",
   },
 });

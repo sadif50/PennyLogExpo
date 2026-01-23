@@ -1,4 +1,4 @@
-import { Tabs } from "expo-router";
+import { Tabs, router } from "expo-router";
 import React from "react";
 import { TouchableOpacity } from "react-native";
 
@@ -7,7 +7,6 @@ import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/src/context/AuthContext";
-import { router } from "expo-router";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -25,10 +24,13 @@ export default function TabLayout() {
         headerShown: true,
         tabBarButton: HapticTab,
         headerRight: () => (
-          <TouchableOpacity onPress={handleSignOut} style={{ marginRight: 16 }}>
+          <TouchableOpacity
+            onPress={() => router.push("/settings")}
+            style={{ marginRight: 16 }}
+          >
             <IconSymbol
               size={24}
-              name="rectangle.portrait.and.arrow.right"
+              name="gear"
               color={Colors[colorScheme ?? "light"].tint}
             />
           </TouchableOpacity>
@@ -72,6 +74,16 @@ export default function TabLayout() {
           headerTitle: "Analytics",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="chart.bar.fill" color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: "Settings",
+          headerTitle: "Settings",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="gear" color={color} />
           ),
         }}
       />

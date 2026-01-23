@@ -1,17 +1,17 @@
 import {
-    Category,
-    CategoryTotal,
-    Expense,
-    MonthlySummary,
-    YearlySummary,
+  Category,
+  CategoryTotal,
+  Expense,
+  MonthlySummary,
+  YearlySummary,
 } from "../types/expense";
 import { CATEGORIES } from "./constants";
 import {
-    getAllMonthsInYear,
-    getMonthKey,
-    getYear,
-    isInMonth,
-    isInYear,
+  getAllMonthsInYear,
+  getMonthKey,
+  getYear,
+  isInMonth,
+  isInYear,
 } from "./date";
 
 const createEmptyCategoryMap = (): Record<Category, number> => {
@@ -113,4 +113,13 @@ export const getUniqueYears = (expenses: Expense[]): number[] => {
     yearSet.add(getYear(exp.date));
   });
   return Array.from(yearSet).sort().reverse();
+};
+
+export const calculateTotalForPeriod = (
+  expenses: Expense[],
+  filterFn: (date: string) => boolean,
+): number => {
+  return expenses
+    .filter((exp) => filterFn(exp.date))
+    .reduce((sum, exp) => sum + exp.amount, 0);
 };
