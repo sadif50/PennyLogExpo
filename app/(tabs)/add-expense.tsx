@@ -2,7 +2,13 @@ import { ExpenseForm } from "@/src/components/ExpenseForm";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { router } from "expo-router";
 import React from "react";
-import { Alert, ScrollView, StyleSheet } from "react-native";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+} from "react-native";
 
 export default function AddExpenseScreen() {
   const { addExpense } = useExpenses();
@@ -28,12 +34,19 @@ export default function AddExpenseScreen() {
   };
 
   return (
-    <ScrollView
+    <KeyboardAvoidingView
       style={styles.container}
-      contentContainerStyle={styles.contentContainer}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={90}
     >
-      <ExpenseForm onSubmit={handleSubmit} />
-    </ScrollView>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.contentContainer}
+        keyboardShouldPersistTaps="handled"
+      >
+        <ExpenseForm onSubmit={handleSubmit} />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -41,6 +54,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8f8f8",
+  },
+  scrollView: {
+    flex: 1,
   },
   contentContainer: {
     paddingBottom: 40,

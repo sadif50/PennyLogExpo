@@ -6,6 +6,8 @@ import { router } from "expo-router";
 import React, { useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -93,162 +95,177 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView
+    <KeyboardAvoidingView
       style={styles.container}
-      contentContainerStyle={styles.contentContainer}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={90}
     >
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Monthly Budget</Text>
-        <Text style={styles.sectionDescription}>
-          Set your monthly spending limit
-        </Text>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.contentContainer}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Monthly Budget</Text>
+          <Text style={styles.sectionDescription}>
+            Set your monthly spending limit
+          </Text>
 
-        <View style={styles.card}>
-          <Text style={styles.label}>Budget Amount</Text>
-          <View style={styles.inputContainer}>
-            <Text style={styles.currencySymbol}>$</Text>
-            <TextInput
-              style={styles.input}
-              value={budgetInput}
-              onChangeText={setBudgetInput}
-              keyboardType="decimal-pad"
-              placeholder="0.00"
-              placeholderTextColor="#999"
-            />
+          <View style={styles.card}>
+            <Text style={styles.label}>Budget Amount</Text>
+            <View style={styles.inputContainer}>
+              <Text style={styles.currencySymbol}>$</Text>
+              <TextInput
+                style={styles.input}
+                value={budgetInput}
+                onChangeText={setBudgetInput}
+                keyboardType="decimal-pad"
+                placeholder="0.00"
+                placeholderTextColor="#999"
+              />
+            </View>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleUpdateBudget}
+            >
+              <Text style={styles.buttonText}>Update Budget</Text>
+            </TouchableOpacity>
+
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Current Budget:</Text>
+              <Text style={styles.infoValue}>
+                ${settings.monthlyBudget.toFixed(2)}
+              </Text>
+            </View>
           </View>
-          <TouchableOpacity style={styles.button} onPress={handleUpdateBudget}>
-            <Text style={styles.buttonText}>Update Budget</Text>
-          </TouchableOpacity>
+        </View>
 
-          <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Current Budget:</Text>
-            <Text style={styles.infoValue}>
-              ${settings.monthlyBudget.toFixed(2)}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            Deposit Balance (Cash in Hand)
+          </Text>
+          <Text style={styles.sectionDescription}>
+            Track your available cash or deposit balance
+          </Text>
+
+          <View style={styles.card}>
+            <View style={styles.balanceDisplayContainer}>
+              <View style={styles.balanceItem}>
+                <Text style={styles.balanceLabel}>Total Deposit</Text>
+                <Text style={styles.balanceAmount}>
+                  ${settings.depositBalance.toFixed(2)}
+                </Text>
+              </View>
+              <View style={styles.balanceDivider} />
+              <View style={styles.balanceItem}>
+                <Text style={styles.balanceLabel}>Current Balance</Text>
+                <Text
+                  style={[
+                    styles.balanceAmount,
+                    currentBalance < 0
+                      ? styles.balanceNegative
+                      : styles.balancePositive,
+                  ]}
+                >
+                  ${currentBalance.toFixed(2)}
+                </Text>
+              </View>
+            </View>
+
+            {!isAddingDeposit ? (
+              <View style={styles.buttonRow}>
+                <TouchableOpacity
+                  style={[styles.button, styles.buttonSecondary]}
+                  onPress={() => setIsAddingDeposit(true)}
+                >
+                  <Text style={styles.buttonTextSecondary}>Add Deposit</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.button, styles.buttonSecondary]}
+                  onPress={() => {
+                    setDepositInput(settings.depositBalance.toString());
+                    setIsAddingDeposit(true);
+                  }}
+                >
+                  <Text style={styles.buttonTextSecondary}>Set Balance</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <>
+                <Text style={styles.label}>Amount</Text>
+                <View style={styles.inputContainer}>
+                  <Text style={styles.currencySymbol}>$</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={depositInput}
+                    onChangeText={setDepositInput}
+                    keyboardType="decimal-pad"
+                    placeholder="0.00"
+                    placeholderTextColor="#999"
+                    autoFocus
+                  />
+                </View>
+
+                <View style={styles.buttonRow}>
+                  <TouchableOpacity
+                    style={[styles.button, styles.buttonSmall]}
+                    onPress={handleAddDeposit}
+                  >
+                    <Text style={styles.buttonText}>Add</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.button, styles.buttonSmall]}
+                    onPress={handleSetDeposit}
+                  >
+                    <Text style={styles.buttonText}>Set</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.button,
+                      styles.buttonSmall,
+                      styles.buttonCancel,
+                    ]}
+                    onPress={() => {
+                      setDepositInput("");
+                      setIsAddingDeposit(false);
+                    }}
+                  >
+                    <Text style={styles.buttonTextCancel}>Cancel</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>About</Text>
+          <View style={styles.card}>
+            <Text style={styles.aboutText}>
+              • Monthly Budget: Set a spending limit for the month
+            </Text>
+            <Text style={styles.aboutText}>
+              • Deposit Balance: Track cash in hand or money bag
+            </Text>
+            <Text style={styles.aboutText}>
+              • Add Deposit: Increases your current balance
+            </Text>
+            <Text style={styles.aboutText}>
+              • Set Balance: Replaces current balance with new amount
             </Text>
           </View>
         </View>
-      </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Deposit Balance (Cash in Hand)</Text>
-        <Text style={styles.sectionDescription}>
-          Track your available cash or deposit balance
-        </Text>
-
-        <View style={styles.card}>
-          <View style={styles.balanceDisplayContainer}>
-            <View style={styles.balanceItem}>
-              <Text style={styles.balanceLabel}>Total Deposit</Text>
-              <Text style={styles.balanceAmount}>
-                ${settings.depositBalance.toFixed(2)}
-              </Text>
-            </View>
-            <View style={styles.balanceDivider} />
-            <View style={styles.balanceItem}>
-              <Text style={styles.balanceLabel}>Current Balance</Text>
-              <Text
-                style={[
-                  styles.balanceAmount,
-                  currentBalance < 0
-                    ? styles.balanceNegative
-                    : styles.balancePositive,
-                ]}
-              >
-                ${currentBalance.toFixed(2)}
-              </Text>
-            </View>
-          </View>
-
-          {!isAddingDeposit ? (
-            <View style={styles.buttonRow}>
-              <TouchableOpacity
-                style={[styles.button, styles.buttonSecondary]}
-                onPress={() => setIsAddingDeposit(true)}
-              >
-                <Text style={styles.buttonTextSecondary}>Add Deposit</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.button, styles.buttonSecondary]}
-                onPress={() => {
-                  setDepositInput(settings.depositBalance.toString());
-                  setIsAddingDeposit(true);
-                }}
-              >
-                <Text style={styles.buttonTextSecondary}>Set Balance</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <>
-              <Text style={styles.label}>Amount</Text>
-              <View style={styles.inputContainer}>
-                <Text style={styles.currencySymbol}>$</Text>
-                <TextInput
-                  style={styles.input}
-                  value={depositInput}
-                  onChangeText={setDepositInput}
-                  keyboardType="decimal-pad"
-                  placeholder="0.00"
-                  placeholderTextColor="#999"
-                  autoFocus
-                />
-              </View>
-
-              <View style={styles.buttonRow}>
-                <TouchableOpacity
-                  style={[styles.button, styles.buttonSmall]}
-                  onPress={handleAddDeposit}
-                >
-                  <Text style={styles.buttonText}>Add</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.button, styles.buttonSmall]}
-                  onPress={handleSetDeposit}
-                >
-                  <Text style={styles.buttonText}>Set</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.button,
-                    styles.buttonSmall,
-                    styles.buttonCancel,
-                  ]}
-                  onPress={() => {
-                    setDepositInput("");
-                    setIsAddingDeposit(false);
-                  }}
-                >
-                  <Text style={styles.buttonTextCancel}>Cancel</Text>
-                </TouchableOpacity>
-              </View>
-            </>
-          )}
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={styles.signOutButton}
+            onPress={handleSignOut}
+          >
+            <Text style={styles.signOutText}>Sign Out</Text>
+          </TouchableOpacity>
         </View>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>About</Text>
-        <View style={styles.card}>
-          <Text style={styles.aboutText}>
-            • Monthly Budget: Set a spending limit for the month
-          </Text>
-          <Text style={styles.aboutText}>
-            • Deposit Balance: Track cash in hand or money bag
-          </Text>
-          <Text style={styles.aboutText}>
-            • Add Deposit: Increases your current balance
-          </Text>
-          <Text style={styles.aboutText}>
-            • Set Balance: Replaces current balance with new amount
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.section}>
-        <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
-          <Text style={styles.signOutText}>Sign Out</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -256,6 +273,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8f8f8",
+  },
+  scrollView: {
+    flex: 1,
   },
   contentContainer: {
     padding: 16,

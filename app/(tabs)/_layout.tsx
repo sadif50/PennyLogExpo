@@ -1,6 +1,6 @@
 import { Tabs, router } from "expo-router";
 import React from "react";
-import { TouchableOpacity } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
@@ -25,12 +25,12 @@ export default function TabLayout() {
         tabBarButton: HapticTab,
         headerRight: () => (
           <TouchableOpacity
-            onPress={() => router.push("/settings")}
+            onPress={() => router.push("/add-expense")}
             style={{ marginRight: 16 }}
           >
             <IconSymbol
-              size={24}
-              name="gear"
+              size={28}
+              name="plus.circle.fill"
               color={Colors[colorScheme ?? "light"].tint}
             />
           </TouchableOpacity>
@@ -41,7 +41,14 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Home",
-          headerTitle: "PennyLog",
+          headerTitle: () => (
+            <View style={headerStyles.brandContainer}>
+              <Text style={headerStyles.brandText}>
+                <Text style={headerStyles.brandPenny}>Penny</Text>
+                <Text style={headerStyles.brandLog}>Log</Text>
+              </Text>
+            </View>
+          ),
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="house.fill" color={color} />
           ),
@@ -90,3 +97,21 @@ export default function TabLayout() {
     </Tabs>
   );
 }
+
+const headerStyles = StyleSheet.create({
+  brandContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  brandText: {
+    fontSize: 22,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+  brandPenny: {
+    color: "#34C759",
+  },
+  brandLog: {
+    color: "#007AFF",
+  },
+});

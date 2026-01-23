@@ -80,12 +80,13 @@ export default function HomeScreen() {
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
     >
-      <View style={styles.header}>
-        <Text style={styles.monthTitle}>{getMonthName(currentMonth)}</Text>
-        <Text style={styles.subtitle}>Your expense summary</Text>
+      <View style={styles.headerRow}>
+        <View style={styles.header}>
+          <Text style={styles.monthTitle}>{getMonthName(currentMonth)}</Text>
+          <Text style={styles.subtitle}>Your expense summary</Text>
+        </View>
+        <SyncButton />
       </View>
-
-      <SyncButton />
 
       <SummaryCard
         title="Total Spent This Month"
@@ -259,18 +260,27 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 40,
   },
-  header: {
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 20,
   },
+  header: {
+    flex: 1,
+    marginRight: 12,
+  },
   monthTitle: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: "700",
-    color: "#1a1a1a",
-    marginBottom: 4,
+    color: "#007AFF",
+    marginBottom: 2,
+    letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: "#666",
+    fontWeight: "500",
   },
   sectionTitle: {
     fontSize: 18,
