@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -264,6 +265,18 @@ export default function SettingsScreen() {
             <Text style={styles.signOutText}>Sign Out</Text>
           </TouchableOpacity>
         </View>
+
+        <TouchableOpacity
+          style={styles.footerLink}
+          onPress={() =>
+            Linking.openURL("https://www.linkedin.com/in/sadif50/")
+          }
+        >
+          <Text style={styles.footerText}>
+            Made with <Text style={styles.loveIcon}>❤️</Text> by S M SUJAN
+          </Text>
+          <Text style={styles.footerSubText}>Learn more about him</Text>
+        </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -335,6 +348,7 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: "#007AFF",
     paddingVertical: 14,
+    paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: "center",
   },
@@ -444,5 +458,25 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
+  },
+  footerLink: {
+    alignItems: "center",
+    paddingVertical: 16,
+    marginTop: 8,
+  },
+  footerText: {
+    fontSize: 14,
+    color: "#666",
+    fontWeight: "500",
+  },
+  footerSubText: {
+    fontSize: 12,
+    color: "#007AFF",
+    fontWeight: "500",
+    marginTop: 4,
+  },
+  loveIcon: {
+    color: "#FF3B30",
+    fontSize: 16,
   },
 });
