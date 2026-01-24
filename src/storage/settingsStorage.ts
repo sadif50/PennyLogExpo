@@ -10,6 +10,7 @@ const defaultSettings: Settings = {
   depositBalance: 0,
   lastUpdated: new Date().toISOString(),
   currentMonth: getCurrentMonthKey(),
+  currency: "BDT",
 };
 
 export const loadSettings = async (): Promise<Settings> => {
@@ -20,6 +21,10 @@ export const loadSettings = async (): Promise<Settings> => {
       // Ensure currentMonth exists for backward compatibility
       if (!settings.currentMonth) {
         settings.currentMonth = getCurrentMonthKey();
+      }
+      // Ensure currency exists for backward compatibility
+      if (!settings.currency) {
+        settings.currency = "BDT";
       }
       return settings;
     }
@@ -63,6 +68,12 @@ export const addToDepositBalance = async (amount: number): Promise<void> => {
 export const setDepositBalance = async (balance: number): Promise<void> => {
   const settings = await loadSettings();
   settings.depositBalance = balance;
+  await saveSettings(settings);
+};
+
+export const updateCurrency = async (currency: string): Promise<void> => {
+  const settings = await loadSettings();
+  settings.currency = currency as any;
   await saveSettings(settings);
 };
 

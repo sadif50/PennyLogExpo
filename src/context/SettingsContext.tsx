@@ -11,9 +11,10 @@ import {
   rolloverToNewMonth,
   setDepositBalance,
   syncSettingsFromServer,
+  updateCurrency as updateCurrencyStorage,
   updateMonthlyBudget,
 } from "../storage/settingsStorage";
-import { Settings } from "../types/settings";
+import { Currency, Settings } from "../types/settings";
 
 interface SettingsContextType {
   settings: Settings;
@@ -21,6 +22,7 @@ interface SettingsContextType {
   updateBudget: (budget: number) => Promise<void>;
   addDeposit: (amount: number) => Promise<void>;
   setDeposit: (balance: number) => Promise<void>;
+  updateCurrency: (currency: Currency) => Promise<void>;
   refreshSettings: () => Promise<void>;
   checkAndRolloverMonth: (
     currentMonth: string,
@@ -41,6 +43,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
     depositBalance: 0,
     lastUpdated: new Date().toISOString(),
     currentMonth: new Date().toISOString().slice(0, 7),
+    currency: "BDT",
   });
   const [isLoading, setIsLoading] = useState(true);
 
@@ -113,6 +116,19 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
     [refreshSettings],
   );
 
+  const updateCurrency = useCallback(
+    async (currency: Currency) => {
+      try {
+        await updateCurrencyStorage(currency);
+        await refreshSettings();
+      } catch (error) {
+        console.error("Failed to update currency:", error);
+        throw error;
+      }
+    },
+    [refreshSettings],
+  );
+
   const checkAndRolloverMonth = useCallback(
     async (currentMonth: string, lastMonthRemainingBalance: number) => {
       try {
@@ -136,6 +152,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
         updateBudget,
         addDeposit,
         setDeposit,
+        updateCurrency,
         refreshSettings,
         checkAndRolloverMonth,
         syncFromServer,

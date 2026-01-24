@@ -7,6 +7,7 @@ interface SummaryCardProps {
   amount: number;
   subtitle?: string;
   color?: string;
+  currencySymbol?: string;
 }
 
 export const SummaryCard: React.FC<SummaryCardProps> = ({
@@ -14,11 +15,14 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   amount,
   subtitle,
   color = "#007AFF",
+  currencySymbol = "৳",
 }) => {
   return (
     <View style={[styles.container, { borderLeftColor: color }]}>
       <Text style={styles.title}>{title}</Text>
-      <Text style={[styles.amount, { color }]}>{formatCurrency(amount)}</Text>
+      <Text style={[styles.amount, { color }]}>
+        {formatCurrency(amount, currencySymbol)}
+      </Text>
       {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
     </View>
   );

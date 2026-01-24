@@ -95,8 +95,11 @@ export const getMonthlyTotalsForYear = (
   });
 };
 
-export const formatCurrency = (amount: number): string => {
-  return `$${amount.toFixed(2)}`;
+export const formatCurrency = (
+  amount: number,
+  currencySymbol: string = "৳",
+): string => {
+  return `${currencySymbol}${amount.toFixed(2)}`;
 };
 
 export const getUniqueMonths = (expenses: Expense[]): string[] => {

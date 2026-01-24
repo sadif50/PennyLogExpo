@@ -3,6 +3,7 @@ import { SummaryCard } from "@/src/components/SummaryCard";
 import { SyncButton } from "@/src/components/SyncButton";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { useSettings } from "@/src/context/SettingsContext";
+import { CURRENCY_SYMBOLS } from "@/src/types/settings";
 import {
   calculateMonthlySummary,
   calculateTotalForPeriod,
@@ -31,6 +32,7 @@ export default function HomeScreen() {
   const { settings, checkAndRolloverMonth } = useSettings();
   const currentMonth = getCurrentMonthKey();
   const monthlySummary = getMonthlySummary(currentMonth);
+  const currencySymbol = CURRENCY_SYMBOLS[settings.currency] || "৳";
   const categoryTotals = getCategoryTotals(
     monthlySummary.byCategory,
     monthlySummary.total,
@@ -93,20 +95,30 @@ export default function HomeScreen() {
         amount={monthlySummary.total}
         subtitle={`${monthlySummary.count} transactions`}
         color="#007AFF"
+        currencySymbol={currencySymbol}
       />
 
       <View style={styles.periodSummaryContainer}>
         <View style={styles.periodCard}>
           <Text style={styles.periodLabel}>Today</Text>
-          <Text style={styles.periodAmount}>${todayTotal.toFixed(2)}</Text>
+          <Text style={styles.periodAmount}>
+            {currencySymbol}
+            {todayTotal.toFixed(2)}
+          </Text>
         </View>
         <View style={styles.periodCard}>
           <Text style={styles.periodLabel}>Yesterday</Text>
-          <Text style={styles.periodAmount}>${yesterdayTotal.toFixed(2)}</Text>
+          <Text style={styles.periodAmount}>
+            {currencySymbol}
+            {yesterdayTotal.toFixed(2)}
+          </Text>
         </View>
         <View style={styles.periodCard}>
           <Text style={styles.periodLabel}>This Week</Text>
-          <Text style={styles.periodAmount}>${thisWeekTotal.toFixed(2)}</Text>
+          <Text style={styles.periodAmount}>
+            {currencySymbol}
+            {thisWeekTotal.toFixed(2)}
+          </Text>
         </View>
       </View>
 
@@ -123,13 +135,15 @@ export default function HomeScreen() {
               <View style={styles.budgetItem}>
                 <Text style={styles.budgetLabel}>Budget</Text>
                 <Text style={styles.budgetValue}>
-                  ${settings.monthlyBudget.toFixed(2)}
+                  {currencySymbol}
+                  {settings.monthlyBudget.toFixed(2)}
                 </Text>
               </View>
               <View style={styles.budgetItem}>
                 <Text style={styles.budgetLabel}>Spent</Text>
                 <Text style={styles.budgetValue}>
-                  ${monthlySummary.total.toFixed(2)}
+                  {currencySymbol}
+                  {monthlySummary.total.toFixed(2)}
                 </Text>
               </View>
               <View style={styles.budgetItem}>
@@ -142,7 +156,8 @@ export default function HomeScreen() {
                       : styles.budgetPositive,
                   ]}
                 >
-                  ${remainingBudget.toFixed(2)}
+                  {currencySymbol}
+                  {remainingBudget.toFixed(2)}
                 </Text>
               </View>
             </View>
@@ -165,13 +180,15 @@ export default function HomeScreen() {
               <View style={styles.depositItem}>
                 <Text style={styles.depositLabel}>Initial</Text>
                 <Text style={styles.depositValue}>
-                  ${settings.depositBalance.toFixed(2)}
+                  {currencySymbol}
+                  {settings.depositBalance.toFixed(2)}
                 </Text>
               </View>
               <View style={styles.depositItem}>
                 <Text style={styles.depositLabel}>Spent</Text>
                 <Text style={styles.depositValue}>
-                  ${monthlySummary.total.toFixed(2)}
+                  {currencySymbol}
+                  {monthlySummary.total.toFixed(2)}
                 </Text>
               </View>
               <View style={styles.depositItem}>
@@ -184,7 +201,8 @@ export default function HomeScreen() {
                       : styles.depositPositive,
                   ]}
                 >
-                  ${remainingBalance.toFixed(2)}
+                  {currencySymbol}
+                  {remainingBalance.toFixed(2)}
                 </Text>
               </View>
             </View>
@@ -208,7 +226,8 @@ export default function HomeScreen() {
               </View>
               <View style={styles.categoryRight}>
                 <Text style={styles.categoryAmount}>
-                  ${item.amount.toFixed(2)}
+                  {currencySymbol}
+                  {item.amount.toFixed(2)}
                 </Text>
                 <Text style={styles.categoryPercentage}>
                   {item.percentage.toFixed(0)}%
@@ -228,7 +247,11 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
           {recentExpenses.map((expense) => (
-            <ExpenseItem key={expense.id} expense={expense} />
+            <ExpenseItem
+              key={expense.id}
+              expense={expense}
+              currencySymbol={currencySymbol}
+            />
           ))}
         </View>
       )}

@@ -1,6 +1,8 @@
 import { ExpenseItem } from "@/src/components/ExpenseItem";
 import { useExpenses } from "@/src/context/ExpenseContext";
+import { useSettings } from "@/src/context/SettingsContext";
 import { Expense } from "@/src/types/expense";
+import { CURRENCY_SYMBOLS } from "@/src/types/settings";
 import {
   isThisMonth,
   isThisWeek,
@@ -22,6 +24,8 @@ type FilterType = "all" | "today" | "yesterday" | "week" | "month" | "year";
 
 export default function ExpensesScreen() {
   const { expenses, deleteExpense, isLoading } = useExpenses();
+  const { settings } = useSettings();
+  const currencySymbol = CURRENCY_SYMBOLS[settings.currency] || "৳";
   const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
 
   const filters: { key: FilterType; label: string }[] = [
@@ -73,7 +77,11 @@ export default function ExpensesScreen() {
   };
 
   const renderExpense = ({ item }: { item: Expense }) => (
-    <ExpenseItem expense={item} onDelete={handleDelete} />
+    <ExpenseItem
+      expense={item}
+      onDelete={handleDelete}
+      currencySymbol={currencySymbol}
+    />
   );
 
   const total = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
@@ -114,7 +122,10 @@ export default function ExpensesScreen() {
       {filteredExpenses.length > 0 && (
         <View style={styles.totalContainer}>
           <Text style={styles.totalLabel}>Total:</Text>
-          <Text style={styles.totalAmount}>${total.toFixed(2)}</Text>
+          <Text style={styles.totalAmount}>
+            {currencySymbol}
+            {total.toFixed(2)}
+          </Text>
         </View>
       )}
 

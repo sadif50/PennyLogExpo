@@ -1,6 +1,7 @@
 import { useAuth } from "@/src/context/AuthContext";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { useSettings } from "@/src/context/SettingsContext";
+import { Currency, CURRENCY_SYMBOLS } from "@/src/types/settings";
 import { getCurrentMonthKey } from "@/src/utils/date";
 import { router } from "expo-router";
 import React, { useState } from "react";
@@ -18,7 +19,8 @@ import {
 } from "react-native";
 
 export default function SettingsScreen() {
-  const { settings, updateBudget, addDeposit, setDeposit } = useSettings();
+  const { settings, updateBudget, addDeposit, setDeposit, updateCurrency } =
+    useSettings();
   const { getMonthlySummary } = useExpenses();
   const { signOut } = useAuth();
   const [budgetInput, setBudgetInput] = useState(
@@ -26,6 +28,16 @@ export default function SettingsScreen() {
   );
   const [depositInput, setDepositInput] = useState("");
   const [isAddingDeposit, setIsAddingDeposit] = useState(false);
+
+  const currencySymbol = CURRENCY_SYMBOLS[settings.currency] || "৳";
+  const currencies: { code: Currency; name: string }[] = [
+    { code: "BDT", name: "Bangladeshi Taka (৳)" },
+    { code: "USD", name: "US Dollar ($)" },
+    { code: "EUR", name: "Euro (€)" },
+    { code: "GBP", name: "British Pound (£)" },
+    { code: "INR", name: "Indian Rupee (₹)" },
+    { code: "JPY", name: "Japanese Yen (¥)" },
+  ];
 
   // Calculate current balance (deposit - monthly expenses)
   const currentMonth = getCurrentMonthKey();
@@ -72,9 +84,21 @@ export default function SettingsScreen() {
       await addDeposit(amount);
       setDepositInput("");
       setIsAddingDeposit(false);
-      Alert.alert("Success", `$${amount.toFixed(2)} added to deposit balance`);
+      Alert.alert(
+        "Success",
+        `${currencySymbol}${amount.toFixed(2)} added to deposit balance`,
+      );
     } catch {
       Alert.alert("Error", "Failed to add deposit");
+    }
+  };
+
+  const handleCurrencyChange = async (currency: Currency) => {
+    try {
+      await updateCurrency(currency);
+      Alert.alert("Success", "Currency updated successfully");
+    } catch {
+      Alert.alert("Error", "Failed to update currency");
     }
   };
 
@@ -115,7 +139,7 @@ export default function SettingsScreen() {
           <View style={styles.card}>
             <Text style={styles.label}>Budget Amount</Text>
             <View style={styles.inputContainer}>
-              <Text style={styles.currencySymbol}>$</Text>
+              <Text style={styles.currencySymbol}>{currencySymbol}</Text>
               <TextInput
                 style={styles.input}
                 value={budgetInput}
@@ -135,7 +159,8 @@ export default function SettingsScreen() {
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Current Budget:</Text>
               <Text style={styles.infoValue}>
-                ${settings.monthlyBudget.toFixed(2)}
+                {currencySymbol}
+                {settings.monthlyBudget.toFixed(2)}
               </Text>
             </View>
           </View>
@@ -154,7 +179,8 @@ export default function SettingsScreen() {
               <View style={styles.balanceItem}>
                 <Text style={styles.balanceLabel}>Total Deposit</Text>
                 <Text style={styles.balanceAmount}>
-                  ${settings.depositBalance.toFixed(2)}
+                  {currencySymbol}
+                  {settings.depositBalance.toFixed(2)}
                 </Text>
               </View>
               <View style={styles.balanceDivider} />
@@ -168,7 +194,8 @@ export default function SettingsScreen() {
                       : styles.balancePositive,
                   ]}
                 >
-                  ${currentBalance.toFixed(2)}
+                  {currencySymbol}
+                  {currentBalance.toFixed(2)}
                 </Text>
               </View>
             </View>
@@ -195,7 +222,7 @@ export default function SettingsScreen() {
               <>
                 <Text style={styles.label}>Amount</Text>
                 <View style={styles.inputContainer}>
-                  <Text style={styles.currencySymbol}>$</Text>
+                  <Text style={styles.currencySymbol}>{currencySymbol}</Text>
                   <TextInput
                     style={styles.input}
                     value={depositInput}
@@ -236,6 +263,37 @@ export default function SettingsScreen() {
                 </View>
               </>
             )}
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Currency</Text>
+          <Text style={styles.sectionDescription}>
+            Choose your preferred currency
+          </Text>
+
+          <View style={styles.card}>
+            {currencies.map((item) => (
+              <TouchableOpacity
+                key={item.code}
+                style={[
+                  styles.currencyOption,
+                  settings.currency === item.code &&
+                    styles.currencyOptionSelected,
+                ]}
+                onPress={() => handleCurrencyChange(item.code)}
+              >
+                <View style={styles.currencyOptionContent}>
+                  <Text style={styles.currencySymbolLarge}>
+                    {CURRENCY_SYMBOLS[item.code]}
+                  </Text>
+                  <Text style={styles.currencyName}>{item.name}</Text>
+                </View>
+                {settings.currency === item.code && (
+                  <Text style={styles.checkmark}>✓</Text>
+                )}
+              </TouchableOpacity>
+            ))}
           </View>
         </View>
 
@@ -444,6 +502,41 @@ const styles = StyleSheet.create({
   },
   balanceNegative: {
     color: "#FF3B30",
+  },
+  currencyOption: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    marginBottom: 8,
+    backgroundColor: "#f8f8f8",
+    borderWidth: 2,
+    borderColor: "transparent",
+  },
+  currencyOptionSelected: {
+    backgroundColor: "rgba(0, 122, 255, 0.1)",
+    borderColor: "#007AFF",
+  },
+  currencyOptionContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  currencySymbolLarge: {
+    fontSize: 28,
+    fontWeight: "700",
+  },
+  currencyName: {
+    fontSize: 16,
+    color: "#1a1a1a",
+    fontWeight: "600",
+  },
+  checkmark: {
+    fontSize: 24,
+    color: "#007AFF",
+    fontWeight: "700",
   },
   aboutText: {
     fontSize: 14,

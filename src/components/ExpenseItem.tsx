@@ -8,11 +8,13 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 interface ExpenseItemProps {
   expense: Expense;
   onDelete?: (id: string) => void;
+  currencySymbol?: string;
 }
 
 export const ExpenseItem: React.FC<ExpenseItemProps> = ({
   expense,
   onDelete,
+  currencySymbol = "৳",
 }) => {
   return (
     <View style={styles.container}>
@@ -34,7 +36,9 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
         </View>
       </View>
       <View style={styles.rightSection}>
-        <Text style={styles.amount}>{formatCurrency(expense.amount)}</Text>
+        <Text style={styles.amount}>
+          {formatCurrency(expense.amount, currencySymbol)}
+        </Text>
         {onDelete && (
           <TouchableOpacity
             onPress={() => onDelete(expense.id)}
