@@ -1,3 +1,4 @@
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import React from "react";
 import {
@@ -5,6 +6,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  View,
 } from "react-native";
 
 export const SyncButton: React.FC = () => {
@@ -14,39 +16,84 @@ export const SyncButton: React.FC = () => {
     await syncNow();
   };
 
+  const getLastSyncText = () => {
+    if (!syncStatus.lastSync) {
+      return "Never synced";
+    }
+
+    const lastSyncDate = new Date(syncStatus.lastSync);
+    const now = new Date();
+    const diffInSeconds = Math.floor(
+      (now.getTime() - lastSyncDate.getTime()) / 1000,
+    );
+
+    if (diffInSeconds < 60) {
+      return "Synced just now";
+    } else if (diffInSeconds < 3600) {
+      const minutes = Math.floor(diffInSeconds / 60);
+      return `Synced ${minutes}m ago`;
+    } else if (diffInSeconds < 86400) {
+      const hours = Math.floor(diffInSeconds / 3600);
+      return `Synced ${hours}h ago`;
+    } else {
+      const days = Math.floor(diffInSeconds / 86400);
+      return `Synced ${days}d ago`;
+    }
+  };
+
   return (
-    <TouchableOpacity
-      style={[styles.container, syncStatus.isSyncing && styles.syncing]}
-      onPress={handleSync}
-      disabled={syncStatus.isSyncing}
-    >
-      {syncStatus.isSyncing ? (
-        <ActivityIndicator size="small" color="#fff" />
-      ) : (
-        <Text style={styles.text}>
-          {syncStatus.isSyncing ? "Syncing..." : "Sync"}
-        </Text>
-      )}
-    </TouchableOpacity>
+    <View style={styles.wrapper}>
+      <TouchableOpacity
+        style={[styles.container, syncStatus.isSyncing && styles.syncing]}
+        onPress={handleSync}
+        disabled={syncStatus.isSyncing}
+      >
+        {syncStatus.isSyncing ? (
+          <>
+            <ActivityIndicator size="small" color="#007AFF" />
+            <Text style={styles.text}>Syncing...</Text>
+          </>
+        ) : (
+          <>
+            <IconSymbol
+              size={22}
+              name="arrow.triangle.2.circlepath"
+              color="#007AFF"
+            />
+            <Text style={styles.text}>Sync Now</Text>
+          </>
+        )}
+      </TouchableOpacity>
+      <Text style={styles.lastSyncText}>{getLastSyncText()}</Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  wrapper: {
+    alignItems: "flex-end",
+  },
   container: {
-    backgroundColor: "#007AFF",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    minWidth: 80,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    backgroundColor: "rgba(0, 122, 255, 0.1)",
+    borderRadius: 8,
+    gap: 6,
   },
   syncing: {
     opacity: 0.7,
   },
   text: {
-    color: "#fff",
-    fontSize: 15,
+    color: "#007AFF",
+    fontSize: 16,
     fontWeight: "600",
+  },
+  lastSyncText: {
+    fontSize: 11,
+    color: "#666",
+    marginTop: 4,
+    fontWeight: "400",
   },
 });

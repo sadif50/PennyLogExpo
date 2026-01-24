@@ -26,13 +26,21 @@ export default function TabLayout() {
         headerRight: () => (
           <TouchableOpacity
             onPress={() => router.push("/add-expense")}
-            style={{ marginRight: 16 }}
+            style={headerStyles.headerButton}
           >
             <IconSymbol
-              size={28}
+              size={22}
               name="plus.circle.fill"
               color={Colors[colorScheme ?? "light"].tint}
             />
+            <Text
+              style={[
+                headerStyles.headerButtonText,
+                { color: Colors[colorScheme ?? "light"].tint },
+              ]}
+            >
+              Add
+            </Text>
           </TouchableOpacity>
         ),
       }}
@@ -113,5 +121,19 @@ const headerStyles = StyleSheet.create({
   },
   brandLog: {
     color: "#007AFF",
+  },
+  headerButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    backgroundColor: "rgba(0, 122, 255, 0.1)",
+    borderRadius: 8,
+    gap: 6,
+  },
+  headerButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
