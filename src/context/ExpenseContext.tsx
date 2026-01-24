@@ -44,7 +44,7 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
   const loadExpensesFromStorage = useCallback(async () => {
     try {
       setIsLoading(true);
-      // Just load from local storage on mount, don't sync
+      // Load from local storage first
       const localExpenses = await loadExpenses();
       const sorted = localExpenses.sort((a, b) =>
         sortByDateDesc(a.date, b.date),
@@ -53,6 +53,23 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
 
       const status = await SyncService.getSyncStatus();
       setSyncStatus(status);
+
+      // Trigger auto-sync if needed (12-hour interval)
+      SyncService.autoSync()
+        .then(async () => {
+          // Refresh expenses after auto-sync completes
+          const syncedExpenses = await loadExpenses();
+          const sortedSynced = syncedExpenses.sort((a, b) =>
+            sortByDateDesc(a.date, b.date),
+          );
+          setExpenses(sortedSynced);
+
+          const updatedStatus = await SyncService.getSyncStatus();
+          setSyncStatus(updatedStatus);
+        })
+        .catch((error) => {
+          console.log("Auto-sync in background failed:", error.message);
+        });
     } catch (error) {
       console.error("Failed to load expenses:", error);
       setExpenses([]);

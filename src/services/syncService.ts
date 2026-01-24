@@ -191,9 +191,43 @@ export class SyncService {
   }
 
   // Auto-sync on app open (non-blocking)
-  static autoSync(): void {
+  static async autoSync(): Promise<void> {
+    // Check if auto-sync is needed (12 hours interval)
+    const shouldSync = await this.shouldAutoSync();
+
+    if (!shouldSync) {
+      console.log("⏭️ Skipping auto-sync (less than 12 hours since last sync)");
+      return;
+    }
+
+    console.log("🔄 Starting auto-sync...");
     this.fullSync().catch((error) => {
       console.log("Auto-sync failed (continuing offline):", error.message);
     });
+  }
+
+  // Check if auto-sync should run (12 hours interval)
+  static async shouldAutoSync(): Promise<boolean> {
+    try {
+      const status = await this.getSyncStatus();
+
+      // If never synced, should sync
+      if (!status.lastSync) {
+        return true;
+      }
+
+      // Calculate time difference
+      const lastSyncTime = new Date(status.lastSync).getTime();
+      const currentTime = new Date().getTime();
+      const hoursSinceLastSync =
+        (currentTime - lastSyncTime) / (1000 * 60 * 60);
+
+      // Sync if more than 12 hours have passed
+      return hoursSinceLastSync >= 12;
+    } catch (error) {
+      console.error("Error checking auto-sync status:", error);
+      // If error reading status, allow sync
+      return true;
+    }
   }
 }
