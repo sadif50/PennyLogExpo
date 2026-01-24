@@ -135,6 +135,7 @@ export class ApiService {
       depositBalance: parseFloat(data.depositBalance || "0"),
       currentMonth: data.currentMonth,
       lastUpdated: data.lastUpdated,
+      currency: data.currency || "BDT",
     };
   }
 
@@ -159,6 +160,7 @@ export class ApiService {
       depositBalance: parseFloat(data.depositBalance || "0"),
       currentMonth: data.currentMonth,
       lastUpdated: data.lastUpdated,
+      currency: data.currency || "BDT",
     };
   }
 
