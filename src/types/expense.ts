@@ -1,9 +1,15 @@
 export type Category =
   | "Food"
+  | "Groceries"
   | "Transport"
   | "Rent"
-  | "Shopping"
   | "Bills"
+  | "Shopping"
+  | "Medicine"
+  | "Health"
+  | "Education"
+  | "Entertainment"
+  | "Donation"
   | "Essentials"
   | "Others";
 
