@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
   EXPENSES: "/expenses",
   SYNC: "/expenses/sync",
   SETTINGS: "/settings",
+  APP_UPDATE: "/app-update",
 };
 
 export const USER_ID = "default_user"; // Can be enhanced with auth later

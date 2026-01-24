@@ -161,4 +161,18 @@ export class ApiService {
       lastUpdated: data.lastUpdated,
     };
   }
+
+  // Check for app updates
+  static async checkForUpdates(): Promise<{
+    version: string;
+    downloadLink: string;
+    releaseNotes: string;
+    createdAt: string;
+  }> {
+    const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.APP_UPDATE}`);
+    if (!response.ok) {
+      throw new Error("Failed to check for updates");
+    }
+    return await response.json();
+  }
 }

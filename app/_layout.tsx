@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { UpdateChecker } from "@/src/components/UpdateChecker";
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
 import { ExpenseProvider } from "@/src/context/ExpenseContext";
 import { SettingsProvider } from "@/src/context/SettingsContext";
@@ -39,6 +40,7 @@ function RootNavigator() {
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+      <UpdateChecker />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
