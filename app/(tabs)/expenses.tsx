@@ -3,6 +3,7 @@ import { useExpenses } from "@/src/context/ExpenseContext";
 import { useSettings } from "@/src/context/SettingsContext";
 import { Expense } from "@/src/types/expense";
 import { CURRENCY_SYMBOLS } from "@/src/types/settings";
+import { formatCurrency } from "@/src/utils/calculations";
 import {
   isThisMonth,
   isThisWeek,
@@ -123,8 +124,7 @@ export default function ExpensesScreen() {
         <View style={styles.totalContainer}>
           <Text style={styles.totalLabel}>Total:</Text>
           <Text style={styles.totalAmount}>
-            {currencySymbol}
-            {total.toFixed(2)}
+            {formatCurrency(total, currencySymbol)}
           </Text>
         </View>
       )}

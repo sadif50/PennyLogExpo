@@ -99,7 +99,12 @@ export const formatCurrency = (
   amount: number,
   currencySymbol: string = "৳",
 ): string => {
-  return `${currencySymbol}${amount.toFixed(2)}`;
+  const formatted = amount.toFixed(2);
+  // Remove .00 if the decimal part is zero
+  const cleanFormatted = formatted.endsWith(".00")
+    ? formatted.slice(0, -3)
+    : formatted;
+  return `${currencySymbol}${cleanFormatted}`;
 };
 
 export const getUniqueMonths = (expenses: Expense[]): string[] => {

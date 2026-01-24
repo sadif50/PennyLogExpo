@@ -7,6 +7,7 @@ import { CURRENCY_SYMBOLS } from "@/src/types/settings";
 import {
   calculateMonthlySummary,
   calculateTotalForPeriod,
+  formatCurrency,
   getCategoryTotals,
 } from "@/src/utils/calculations";
 import { CATEGORY_COLORS } from "@/src/utils/constants";
@@ -102,22 +103,19 @@ export default function HomeScreen() {
         <View style={styles.periodCard}>
           <Text style={styles.periodLabel}>Today</Text>
           <Text style={styles.periodAmount}>
-            {currencySymbol}
-            {todayTotal.toFixed(2)}
+            {formatCurrency(todayTotal, currencySymbol)}
           </Text>
         </View>
         <View style={styles.periodCard}>
           <Text style={styles.periodLabel}>Yesterday</Text>
           <Text style={styles.periodAmount}>
-            {currencySymbol}
-            {yesterdayTotal.toFixed(2)}
+            {formatCurrency(yesterdayTotal, currencySymbol)}
           </Text>
         </View>
         <View style={styles.periodCard}>
           <Text style={styles.periodLabel}>This Week</Text>
           <Text style={styles.periodAmount}>
-            {currencySymbol}
-            {thisWeekTotal.toFixed(2)}
+            {formatCurrency(thisWeekTotal, currencySymbol)}
           </Text>
         </View>
       </View>
@@ -135,15 +133,13 @@ export default function HomeScreen() {
               <View style={styles.budgetItem}>
                 <Text style={styles.budgetLabel}>Budget</Text>
                 <Text style={styles.budgetValue}>
-                  {currencySymbol}
-                  {settings.monthlyBudget.toFixed(2)}
+                  {formatCurrency(settings.monthlyBudget, currencySymbol)}
                 </Text>
               </View>
               <View style={styles.budgetItem}>
                 <Text style={styles.budgetLabel}>Spent</Text>
                 <Text style={styles.budgetValue}>
-                  {currencySymbol}
-                  {monthlySummary.total.toFixed(2)}
+                  {formatCurrency(monthlySummary.total, currencySymbol)}
                 </Text>
               </View>
               <View style={styles.budgetItem}>
@@ -156,8 +152,7 @@ export default function HomeScreen() {
                       : styles.budgetPositive,
                   ]}
                 >
-                  {currencySymbol}
-                  {remainingBudget.toFixed(2)}
+                  {formatCurrency(remainingBudget, currencySymbol)}
                 </Text>
               </View>
             </View>
@@ -180,15 +175,13 @@ export default function HomeScreen() {
               <View style={styles.depositItem}>
                 <Text style={styles.depositLabel}>Initial</Text>
                 <Text style={styles.depositValue}>
-                  {currencySymbol}
-                  {settings.depositBalance.toFixed(2)}
+                  {formatCurrency(settings.depositBalance, currencySymbol)}
                 </Text>
               </View>
               <View style={styles.depositItem}>
                 <Text style={styles.depositLabel}>Spent</Text>
                 <Text style={styles.depositValue}>
-                  {currencySymbol}
-                  {monthlySummary.total.toFixed(2)}
+                  {formatCurrency(monthlySummary.total, currencySymbol)}
                 </Text>
               </View>
               <View style={styles.depositItem}>
@@ -201,8 +194,7 @@ export default function HomeScreen() {
                       : styles.depositPositive,
                   ]}
                 >
-                  {currencySymbol}
-                  {remainingBalance.toFixed(2)}
+                  {formatCurrency(remainingBalance, currencySymbol)}
                 </Text>
               </View>
             </View>
@@ -226,8 +218,7 @@ export default function HomeScreen() {
               </View>
               <View style={styles.categoryRight}>
                 <Text style={styles.categoryAmount}>
-                  {currencySymbol}
-                  {item.amount.toFixed(2)}
+                  {formatCurrency(item.amount, currencySymbol)}
                 </Text>
                 <Text style={styles.categoryPercentage}>
                   {item.percentage.toFixed(0)}%

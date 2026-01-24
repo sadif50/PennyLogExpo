@@ -2,6 +2,7 @@ import { useAuth } from "@/src/context/AuthContext";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { useSettings } from "@/src/context/SettingsContext";
 import { Currency, CURRENCY_SYMBOLS } from "@/src/types/settings";
+import { formatCurrency } from "@/src/utils/calculations";
 import { getCurrentMonthKey } from "@/src/utils/date";
 import { router } from "expo-router";
 import React, { useState } from "react";
@@ -86,7 +87,7 @@ export default function SettingsScreen() {
       setIsAddingDeposit(false);
       Alert.alert(
         "Success",
-        `${currencySymbol}${amount.toFixed(2)} added to deposit balance`,
+        `${formatCurrency(amount, currencySymbol)} added to deposit balance`,
       );
     } catch {
       Alert.alert("Error", "Failed to add deposit");
@@ -159,8 +160,7 @@ export default function SettingsScreen() {
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>Current Budget:</Text>
               <Text style={styles.infoValue}>
-                {currencySymbol}
-                {settings.monthlyBudget.toFixed(2)}
+                {formatCurrency(settings.monthlyBudget, currencySymbol)}
               </Text>
             </View>
           </View>
@@ -179,8 +179,7 @@ export default function SettingsScreen() {
               <View style={styles.balanceItem}>
                 <Text style={styles.balanceLabel}>Total Deposit</Text>
                 <Text style={styles.balanceAmount}>
-                  {currencySymbol}
-                  {settings.depositBalance.toFixed(2)}
+                  {formatCurrency(settings.depositBalance, currencySymbol)}
                 </Text>
               </View>
               <View style={styles.balanceDivider} />
@@ -194,8 +193,7 @@ export default function SettingsScreen() {
                       : styles.balancePositive,
                   ]}
                 >
-                  {currencySymbol}
-                  {currentBalance.toFixed(2)}
+                  {formatCurrency(currentBalance, currencySymbol)}
                 </Text>
               </View>
             </View>
