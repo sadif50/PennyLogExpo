@@ -88,7 +88,7 @@ export default function TabLayout() {
           title: "Debts",
           headerTitle: "Debt Management",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={28} name="creditcard.fill" color={color} />
+            <IconSymbol size={28} name="banknote" color={color} />
           ),
         }}
       />

@@ -27,6 +27,7 @@ const MAPPING = {
   gear: "settings",
   "gearshape.fill": "settings",
   "rectangle.portrait.and.arrow.right": "logout",
+  banknote: "attach-money",
 } as IconMapping;
 
 /**
