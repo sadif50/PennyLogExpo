@@ -7,6 +7,7 @@ import React, {
 } from "react";
 import {
   addToDepositBalance,
+  autoSyncSettings,
   loadSettings,
   rolloverToNewMonth,
   setDepositBalance,
@@ -62,21 +63,40 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const syncFromServer = useCallback(async () => {
     try {
-      setIsLoading(true);
       const serverSettings = await syncSettingsFromServer();
       setSettings(serverSettings);
+      return serverSettings;
     } catch (error) {
       console.error("Failed to sync settings from server:", error);
-    } finally {
-      setIsLoading(false);
+      throw error;
     }
   }, []);
 
   useEffect(() => {
-    refreshSettings();
-    // Try to sync from server in background
-    syncFromServer();
-  }, [refreshSettings]);
+    const initializeSettings = async () => {
+      try {
+        setIsLoading(true);
+
+        // Try to auto-sync from server first (respects 12-hour interval)
+        try {
+          const serverSettings = await autoSyncSettings();
+          setSettings(serverSettings);
+          console.log("Settings initialized with auto-sync");
+        } catch (syncError) {
+          console.log("Auto-sync failed, loading local settings");
+          // If auto-sync fails, load local settings
+          const localSettings = await loadSettings();
+          setSettings(localSettings);
+        }
+      } catch (error) {
+        console.error("Failed to initialize settings:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    initializeSettings();
+  }, []);
 
   const updateBudget = useCallback(
     async (budget: number) => {

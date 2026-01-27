@@ -3,10 +3,73 @@
  * Handles synchronization of debt transactions with the backend server
  */
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
 import { loadDebts, saveDebts } from "../storage/debtStorage";
 import { DebtTransaction } from "../types/debt";
 import { API_BASE_URL } from "../utils/apiConfig";
+
+const DEBT_SYNC_STATUS_KEY = "@pennylog_debt_sync_status";
+
+interface DebtSyncStatus {
+  lastSync: string | null;
+}
+
+/**
+ * Get last debt sync time
+ */
+const getLastSyncTime = async (): Promise<string | null> => {
+  try {
+    const statusJson = await AsyncStorage.getItem(DEBT_SYNC_STATUS_KEY);
+    if (statusJson) {
+      const status: DebtSyncStatus = JSON.parse(statusJson);
+      return status.lastSync;
+    }
+  } catch (error) {
+    console.error("Error reading debt sync status:", error);
+  }
+  return null;
+};
+
+/**
+ * Update last debt sync time
+ */
+const updateLastSyncTime = async (): Promise<void> => {
+  try {
+    const status: DebtSyncStatus = {
+      lastSync: new Date().toISOString(),
+    };
+    await AsyncStorage.setItem(DEBT_SYNC_STATUS_KEY, JSON.stringify(status));
+  } catch (error) {
+    console.error("Error updating debt sync status:", error);
+  }
+};
+
+/**
+ * Check if auto-sync should run (12 hours interval)
+ */
+const shouldAutoSync = async (): Promise<boolean> => {
+  try {
+    const lastSync = await getLastSyncTime();
+
+    // If never synced, should sync
+    if (!lastSync) {
+      return true;
+    }
+
+    // Calculate time difference
+    const lastSyncTime = new Date(lastSync).getTime();
+    const currentTime = new Date().getTime();
+    const hoursSinceLastSync = (currentTime - lastSyncTime) / (1000 * 60 * 60);
+
+    // Sync if more than 12 hours have passed
+    return hoursSinceLastSync >= 12;
+  } catch (error) {
+    console.error("Error checking debt auto-sync status:", error);
+    // If error reading status, allow sync
+    return true;
+  }
+};
 
 /**
  * Check if device is online
@@ -21,8 +84,6 @@ const isOnline = async (): Promise<boolean> => {
  */
 const getAuthToken = async (): Promise<string | null> => {
   try {
-    const AsyncStorage =
-      require("@react-native-async-storage/async-storage").default;
     return await AsyncStorage.getItem("@pennylog_auth_token");
   } catch (error) {
     console.error("Error getting auth token:", error);
@@ -31,7 +92,39 @@ const getAuthToken = async (): Promise<string | null> => {
 };
 
 /**
- * Sync debts with server
+ * Auto-sync debts with 12-hour interval check
+ */
+export const autoSyncDebts = async (): Promise<{
+  success: boolean;
+  syncedCount: number;
+  error?: string;
+}> => {
+  try {
+    const should = await shouldAutoSync();
+    if (!should) {
+      return {
+        success: true,
+        syncedCount: 0,
+      };
+    }
+
+    const result = await syncDebts();
+    if (result.success) {
+      await updateLastSyncTime();
+    }
+    return result;
+  } catch (error) {
+    console.error("Auto-sync error:", error);
+    return {
+      success: false,
+      syncedCount: 0,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+};
+
+/**
+ * Sync debts with server (force sync)
  * Pushes local debts to server and pulls server debts
  */
 export const syncDebts = async (): Promise<{
@@ -126,6 +219,9 @@ export const syncDebts = async (): Promise<{
 
     // Save merged debts locally
     await saveDebts(mergedDebts);
+
+    // Update last sync time
+    await updateLastSyncTime();
 
     return {
       success: true,

@@ -1,5 +1,7 @@
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { useDebts } from "@/src/context/DebtContext";
 import { useExpenses } from "@/src/context/ExpenseContext";
+import { useSettings } from "@/src/context/SettingsContext";
 import React from "react";
 import {
   ActivityIndicator,
@@ -11,9 +13,12 @@ import {
 
 export const SyncButton: React.FC = () => {
   const { syncStatus, syncNow } = useExpenses();
+  const { forceSyncDebts } = useDebts();
+  const { syncFromServer } = useSettings();
 
   const handleSync = async () => {
-    await syncNow();
+    // Force sync all data: expenses, debts, and settings (ignores 12-hour interval)
+    await Promise.all([syncNow(), forceSyncDebts(), syncFromServer()]);
   };
 
   const getLastSyncText = () => {

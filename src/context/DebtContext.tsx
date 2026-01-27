@@ -11,6 +11,7 @@ import React, {
   useState,
 } from "react";
 import {
+  autoSyncDebts,
   deleteDebtFromServer,
   settleDebtOnServer,
   syncDebts,
@@ -38,6 +39,7 @@ interface DebtContextType {
   settleDebt: (id: string) => Promise<void>;
   deleteDebt: (id: string) => Promise<void>;
   refreshDebts: () => Promise<void>;
+  forceSyncDebts: () => Promise<void>;
 
   // Computed values
   getPendingGiven: () => number;
@@ -72,20 +74,20 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
       setDebts(sortedDebts);
       setIsLoading(false);
 
-      // Try to sync with server in background
-      syncDebts()
+      // Try to auto-sync with server in background (respects 12-hour interval)
+      autoSyncDebts()
         .then(async (result) => {
-          if (result.success) {
-            console.log(`Synced ${result.syncedCount} debts`);
+          if (result.success && result.syncedCount > 0) {
+            console.log(`Auto-synced ${result.syncedCount} debts`);
             // Reload from storage after successful sync
             const refreshedDebts = await loadDebts();
             const sortedRefreshed = sortDebtsByDate(refreshedDebts);
             setDebts(sortedRefreshed);
-          } else {
-            console.log("Debt sync skipped:", result.error);
+          } else if (result.error) {
+            console.log("Debt auto-sync skipped:", result.error);
           }
         })
-        .catch((err) => console.log("Debt sync error:", err));
+        .catch((err) => console.log("Debt auto-sync error:", err));
     } catch (error) {
       console.error("Error loading debts:", error);
       setIsLoading(false);
@@ -180,9 +182,26 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
    */
   const deleteDebt = async (id: string): Promise<void> => {
     try {
+      // Find the debt to delete
+      const debtToDelete = debts.find((debt) => debt.id === id);
+      if (!debtToDelete) {
+        throw new Error("Debt not found");
+      }
+
       const updatedDebts = debts.filter((debt) => debt.id !== id);
       setDebts(updatedDebts);
       await saveDebts(updatedDebts);
+
+      // Adjust deposit balance only if debt was PENDING
+      if (debtToDelete.status === "PENDING") {
+        if (debtToDelete.type === "GIVEN") {
+          // Deleting GIVEN debt - money was deducted, now add it back
+          await adjustDepositBalance(debtToDelete.amount);
+        } else if (debtToDelete.type === "TAKEN") {
+          // Deleting TAKEN debt - money was added, now deduct it back
+          await adjustDepositBalance(-debtToDelete.amount);
+        }
+      }
 
       // Sync deletion to server in background
       deleteDebtFromServer(id).catch((err) =>
@@ -200,7 +219,25 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
   const refreshDebts = async (): Promise<void> => {
     await loadDebtsFromStorage();
   };
-
+  /**
+   * Force sync debts with server (ignores 12-hour interval)
+   */
+  const forceSyncDebts = async (): Promise<void> => {
+    try {
+      const result = await syncDebts();
+      if (result.success) {
+        console.log(`Force synced ${result.syncedCount} debts`);
+        // Reload from storage after successful sync
+        const refreshedDebts = await loadDebts();
+        const sortedRefreshed = sortDebtsByDate(refreshedDebts);
+        setDebts(sortedRefreshed);
+      } else {
+        console.log("Force sync failed:", result.error);
+      }
+    } catch (error) {
+      console.error("Force sync error:", error);
+    }
+  };
   /**
    * Get total pending money given (lent out)
    */
@@ -247,6 +284,7 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
     settleDebt,
     deleteDebt,
     refreshDebts,
+    forceSyncDebts,
     getPendingGiven,
     getPendingTaken,
     getNetDebt,
