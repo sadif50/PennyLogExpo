@@ -11,6 +11,7 @@ import "react-native-reanimated";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { UpdateChecker } from "@/src/components/UpdateChecker";
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
+import { DebtProvider } from "@/src/context/DebtContext";
 import { ExpenseProvider } from "@/src/context/ExpenseContext";
 import { SettingsProvider } from "@/src/context/SettingsContext";
 
@@ -55,7 +56,9 @@ export default function RootLayout() {
     <AuthProvider>
       <SettingsProvider>
         <ExpenseProvider>
-          <RootNavigator />
+          <DebtProvider>
+            <RootNavigator />
+          </DebtProvider>
         </ExpenseProvider>
       </SettingsProvider>
     </AuthProvider>

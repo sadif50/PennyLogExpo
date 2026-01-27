@@ -1,6 +1,7 @@
 import { ExpenseItem } from "@/src/components/ExpenseItem";
 import { SummaryCard } from "@/src/components/SummaryCard";
 import { SyncButton } from "@/src/components/SyncButton";
+import { useDebts } from "@/src/context/DebtContext";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { useSettings } from "@/src/context/SettingsContext";
 import { CURRENCY_SYMBOLS } from "@/src/types/settings";
@@ -31,8 +32,10 @@ import {
 export default function HomeScreen() {
   const { getMonthlySummary, expenses } = useExpenses();
   const { settings, checkAndRolloverMonth } = useSettings();
+  const { getSummary: getDebtSummary } = useDebts();
   const currentMonth = getCurrentMonthKey();
   const monthlySummary = getMonthlySummary(currentMonth);
+  const debtSummary = getDebtSummary();
   const currencySymbol = CURRENCY_SYMBOLS[settings.currency] || "৳";
   const categoryTotals = getCategoryTotals(
     monthlySummary.byCategory,
@@ -198,6 +201,70 @@ export default function HomeScreen() {
                 </Text>
               </View>
             </View>
+          </View>
+        </View>
+      )}
+
+      {/* Debt Summary Section */}
+      {(debtSummary.totalPendingGiven > 0 ||
+        debtSummary.totalPendingTaken > 0) && (
+        <View style={styles.debtSection}>
+          <View style={styles.debtCard}>
+            <View style={styles.debtHeader}>
+              <Text style={styles.debtTitle}>Debt Summary</Text>
+              <TouchableOpacity onPress={() => router.push("/debts")}>
+                <Text style={styles.editLink}>View All</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.debtRow}>
+              <View style={styles.debtItem}>
+                <Text style={styles.debtLabel}>Money Given</Text>
+                <Text style={[styles.debtValue, styles.debtGiven]}>
+                  {formatCurrency(
+                    debtSummary.totalPendingGiven,
+                    currencySymbol,
+                  )}
+                </Text>
+              </View>
+              <View style={styles.debtItem}>
+                <Text style={styles.debtLabel}>Money Taken</Text>
+                <Text style={[styles.debtValue, styles.debtTaken]}>
+                  {formatCurrency(
+                    debtSummary.totalPendingTaken,
+                    currencySymbol,
+                  )}
+                </Text>
+              </View>
+              <View style={styles.debtItem}>
+                <Text style={styles.debtLabel}>Net Balance</Text>
+                <Text
+                  style={[
+                    styles.debtValue,
+                    debtSummary.netDebt >= 0
+                      ? styles.debtPositive
+                      : styles.debtNegative,
+                  ]}
+                >
+                  {formatCurrency(
+                    Math.abs(debtSummary.netDebt),
+                    currencySymbol,
+                  )}
+                </Text>
+                <Text style={styles.debtNetLabel}>
+                  {debtSummary.netDebt >= 0
+                    ? "Others owe you"
+                    : "You owe others"}
+                </Text>
+              </View>
+            </View>
+            {debtSummary.overdueCount > 0 && (
+              <View style={styles.debtWarning}>
+                <Text style={styles.debtWarningText}>
+                  ⚠️ {debtSummary.overdueCount} overdue debt
+                  {debtSummary.overdueCount > 1 ? "s" : ""}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       )}
@@ -526,5 +593,83 @@ const styles = StyleSheet.create({
   },
   depositNegative: {
     color: "#FF3B30",
+  },
+  debtSection: {
+    marginBottom: 16,
+  },
+  debtCard: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    borderLeftWidth: 4,
+    borderLeftColor: "#4ECDC4",
+  },
+  debtHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  debtTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#1a1a1a",
+  },
+  debtRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  debtItem: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 8,
+    backgroundColor: "#f5f5f5",
+    borderRadius: 8,
+  },
+  debtLabel: {
+    fontSize: 12,
+    color: "#666",
+    marginBottom: 4,
+  },
+  debtValue: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#1a1a1a",
+  },
+  debtGiven: {
+    color: "#FF6B6B",
+  },
+  debtTaken: {
+    color: "#4ECDC4",
+  },
+  debtPositive: {
+    color: "#4ECDC4",
+  },
+  debtNegative: {
+    color: "#FF6B6B",
+  },
+  debtNetLabel: {
+    fontSize: 10,
+    color: "#999",
+    marginTop: 2,
+  },
+  debtWarning: {
+    marginTop: 12,
+    padding: 10,
+    backgroundColor: "#FFF3CD",
+    borderRadius: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: "#FFC107",
+  },
+  debtWarningText: {
+    fontSize: 13,
+    color: "#856404",
+    fontWeight: "600",
   },
 });
