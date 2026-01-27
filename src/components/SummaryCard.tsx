@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { formatCurrency } from "@/src/utils/calculations";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -17,13 +18,28 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   color = "#007AFF",
   currencySymbol = "৳",
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   return (
-    <View style={[styles.container, { borderLeftColor: color }]}>
-      <Text style={styles.title}>{title}</Text>
+    <View
+      style={[
+        styles.container,
+        { borderLeftColor: color },
+        isDark && styles.containerDark,
+      ]}
+    >
+      <Text style={[styles.title, isDark && styles.textSecondaryDark]}>
+        {title}
+      </Text>
       <Text style={[styles.amount, { color }]}>
         {formatCurrency(amount, currencySymbol)}
       </Text>
-      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      {subtitle && (
+        <Text style={[styles.subtitle, isDark && styles.textSecondaryDark]}>
+          {subtitle}
+        </Text>
+      )}
     </View>
   );
 };
@@ -55,5 +71,12 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     color: "#999",
+  },
+  // Dark mode styles
+  containerDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
   },
 });

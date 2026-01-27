@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/src/context/AuthContext";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { useSettings } from "@/src/context/SettingsContext";
@@ -20,6 +21,8 @@ import {
 } from "react-native";
 
 export default function SettingsScreen() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const { settings, updateBudget, addDeposit, setDeposit, updateCurrency } =
     useSettings();
   const { getMonthlySummary } = useExpenses();
@@ -122,32 +125,48 @@ export default function SettingsScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, isDark && styles.containerDark]}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={90}
     >
       <ScrollView
-        style={styles.scrollView}
+        style={[styles.scrollView, isDark && styles.scrollViewDark]}
         contentContainerStyle={styles.contentContainer}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Monthly Budget</Text>
-          <Text style={styles.sectionDescription}>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Monthly Budget
+          </Text>
+          <Text
+            style={[
+              styles.sectionDescription,
+              isDark && styles.textSecondaryDark,
+            ]}
+          >
             Set your monthly spending limit
           </Text>
 
-          <View style={styles.card}>
-            <Text style={styles.label}>Budget Amount</Text>
-            <View style={styles.inputContainer}>
-              <Text style={styles.currencySymbol}>{currencySymbol}</Text>
+          <View style={[styles.card, isDark && styles.cardDark]}>
+            <Text style={[styles.label, isDark && styles.textDark]}>
+              Budget Amount
+            </Text>
+            <View
+              style={[
+                styles.inputContainer,
+                isDark && styles.inputContainerDark,
+              ]}
+            >
+              <Text style={[styles.currencySymbol, isDark && styles.textDark]}>
+                {currencySymbol}
+              </Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, isDark && styles.inputDark]}
                 value={budgetInput}
                 onChangeText={setBudgetInput}
                 keyboardType="decimal-pad"
                 placeholder="0.00"
-                placeholderTextColor="#999"
+                placeholderTextColor={isDark ? "#888" : "#999"}
               />
             </View>
             <TouchableOpacity
@@ -158,8 +177,12 @@ export default function SettingsScreen() {
             </TouchableOpacity>
 
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Current Budget:</Text>
-              <Text style={styles.infoValue}>
+              <Text
+                style={[styles.infoLabel, isDark && styles.textSecondaryDark]}
+              >
+                Current Budget:
+              </Text>
+              <Text style={[styles.infoValue, isDark && styles.textDark]}>
                 {formatCurrency(settings.monthlyBudget, currencySymbol)}
               </Text>
             </View>
@@ -167,24 +190,48 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
             Deposit Balance (Cash in Hand)
           </Text>
-          <Text style={styles.sectionDescription}>
+          <Text
+            style={[
+              styles.sectionDescription,
+              isDark && styles.textSecondaryDark,
+            ]}
+          >
             Track your available cash or deposit balance
           </Text>
 
-          <View style={styles.card}>
+          <View style={[styles.card, isDark && styles.cardDark]}>
             <View style={styles.balanceDisplayContainer}>
               <View style={styles.balanceItem}>
-                <Text style={styles.balanceLabel}>Total Deposit</Text>
-                <Text style={styles.balanceAmount}>
+                <Text
+                  style={[
+                    styles.balanceLabel,
+                    isDark && styles.textSecondaryDark,
+                  ]}
+                >
+                  Total Deposit
+                </Text>
+                <Text style={[styles.balanceAmount, isDark && styles.textDark]}>
                   {formatCurrency(settings.depositBalance, currencySymbol)}
                 </Text>
               </View>
-              <View style={styles.balanceDivider} />
+              <View
+                style={[
+                  styles.balanceDivider,
+                  isDark && styles.balanceDividerDark,
+                ]}
+              />
               <View style={styles.balanceItem}>
-                <Text style={styles.balanceLabel}>Current Balance</Text>
+                <Text
+                  style={[
+                    styles.balanceLabel,
+                    isDark && styles.textSecondaryDark,
+                  ]}
+                >
+                  Current Balance
+                </Text>
                 <Text
                   style={[
                     styles.balanceAmount,
@@ -218,16 +265,27 @@ export default function SettingsScreen() {
               </View>
             ) : (
               <>
-                <Text style={styles.label}>Amount</Text>
-                <View style={styles.inputContainer}>
-                  <Text style={styles.currencySymbol}>{currencySymbol}</Text>
+                <Text style={[styles.label, isDark && styles.textDark]}>
+                  Amount
+                </Text>
+                <View
+                  style={[
+                    styles.inputContainer,
+                    isDark && styles.inputContainerDark,
+                  ]}
+                >
+                  <Text
+                    style={[styles.currencySymbol, isDark && styles.textDark]}
+                  >
+                    {currencySymbol}
+                  </Text>
                   <TextInput
-                    style={styles.input}
+                    style={[styles.input, isDark && styles.inputDark]}
                     value={depositInput}
                     onChangeText={setDepositInput}
                     keyboardType="decimal-pad"
                     placeholder="0.00"
-                    placeholderTextColor="#999"
+                    placeholderTextColor={isDark ? "#888" : "#999"}
                     autoFocus
                   />
                 </View>
@@ -265,27 +323,44 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Currency</Text>
-          <Text style={styles.sectionDescription}>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Currency
+          </Text>
+          <Text
+            style={[
+              styles.sectionDescription,
+              isDark && styles.textSecondaryDark,
+            ]}
+          >
             Choose your preferred currency
           </Text>
 
-          <View style={styles.card}>
+          <View style={[styles.card, isDark && styles.cardDark]}>
             {currencies.map((item) => (
               <TouchableOpacity
                 key={item.code}
                 style={[
                   styles.currencyOption,
+                  isDark && styles.currencyOptionDark,
                   settings.currency === item.code &&
                     styles.currencyOptionSelected,
                 ]}
                 onPress={() => handleCurrencyChange(item.code)}
               >
                 <View style={styles.currencyOptionContent}>
-                  <Text style={styles.currencySymbolLarge}>
+                  <Text
+                    style={[
+                      styles.currencySymbolLarge,
+                      isDark && styles.textDark,
+                    ]}
+                  >
                     {CURRENCY_SYMBOLS[item.code]}
                   </Text>
-                  <Text style={styles.currencyName}>{item.name}</Text>
+                  <Text
+                    style={[styles.currencyName, isDark && styles.textDark]}
+                  >
+                    {item.name}
+                  </Text>
                 </View>
                 {settings.currency === item.code && (
                   <Text style={styles.checkmark}>✓</Text>
@@ -296,21 +371,23 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>About</Text>
-          <View style={styles.card}>
-            <Text style={styles.aboutText}>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            About
+          </Text>
+          <View style={[styles.card, isDark && styles.cardDark]}>
+            <Text style={[styles.aboutText, isDark && styles.textDark]}>
               • Monthly Budget: Set a spending limit for the month
             </Text>
-            <Text style={styles.aboutText}>
+            <Text style={[styles.aboutText, isDark && styles.textDark]}>
               • Deposit Balance: Track cash in hand or money bag
             </Text>
-            <Text style={styles.aboutText}>
+            <Text style={[styles.aboutText, isDark && styles.textDark]}>
               • Add Deposit: Increases your current balance
             </Text>
-            <Text style={styles.aboutText}>
+            <Text style={[styles.aboutText, isDark && styles.textDark]}>
               • Set Balance: Replaces current balance with new amount
             </Text>
-            <Text style={styles.aboutText}>
+            <Text style={[styles.aboutText, isDark && styles.textDark]}>
               • Sync Button: Syncs your data with the cloud server
             </Text>
           </View>
@@ -331,10 +408,14 @@ export default function SettingsScreen() {
             Linking.openURL("https://www.linkedin.com/in/sadif50/")
           }
         >
-          <Text style={styles.footerText}>
+          <Text style={[styles.footerText, isDark && styles.textSecondaryDark]}>
             Made with <Text style={styles.loveIcon}>❤️</Text> by S M SUJAN
           </Text>
-          <Text style={styles.footerSubText}>Learn more about him</Text>
+          <Text
+            style={[styles.footerSubText, isDark && styles.textTertiaryDark]}
+          >
+            Learn more about him
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -572,5 +653,36 @@ const styles = StyleSheet.create({
   loveIcon: {
     color: "#FF3B30",
     fontSize: 16,
+  },
+  // Dark mode styles
+  inputDark: {
+    color: "#fff",
+  },
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  scrollViewDark: {
+    backgroundColor: "#000",
+  },
+  cardDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
+  },
+  textTertiaryDark: {
+    color: "#888",
+  },
+  balanceDividerDark: {
+    backgroundColor: "#333",
+  },
+  currencyOptionDark: {
+    backgroundColor: "#2c2c2e",
+  },
+  inputContainerDark: {
+    backgroundColor: "#2c2c2e",
   },
 });

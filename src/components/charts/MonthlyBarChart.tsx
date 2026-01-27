@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { CHART_CONFIG } from "@/src/utils/constants";
 import dayjs from "dayjs";
 import React from "react";
@@ -13,10 +14,15 @@ export const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({
   data,
   title = "Monthly Spending",
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   if (data.length === 0 || data.every((item) => item.total === 0)) {
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>No data to display</Text>
+      <View style={[styles.emptyContainer, isDark && styles.containerDark]}>
+        <Text style={[styles.emptyText, isDark && styles.textSecondaryDark]}>
+          No data to display
+        </Text>
       </View>
     );
   }
@@ -36,8 +42,8 @@ export const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+    <View style={[styles.container, isDark && styles.containerDark]}>
+      <Text style={[styles.title, isDark && styles.textDark]}>{title}</Text>
       <BarChart
         data={chartData}
         width={screenWidth - 40}
@@ -87,5 +93,14 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     color: "#999",
+  },
+  containerDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
   },
 });

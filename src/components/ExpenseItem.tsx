@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Expense } from "@/src/types/expense";
 import { formatCurrency } from "@/src/utils/calculations";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/src/utils/constants";
@@ -16,8 +17,11 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
   onDelete,
   currencySymbol = "৳",
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isDark && styles.containerDark]}>
       <View style={styles.leftSection}>
         <View
           style={[
@@ -28,15 +32,21 @@ export const ExpenseItem: React.FC<ExpenseItemProps> = ({
           <Text style={styles.icon}>{CATEGORY_ICONS[expense.category]}</Text>
         </View>
         <View style={styles.details}>
-          <Text style={styles.category}>{expense.title}</Text>
-          <Text style={styles.date}>
+          <Text style={[styles.category, isDark && styles.textDark]}>
+            {expense.title}
+          </Text>
+          <Text style={[styles.date, isDark && styles.textSecondaryDark]}>
             {expense.category} • {formatDate(expense.date)}
           </Text>
-          {expense.note && <Text style={styles.note}>{expense.note}</Text>}
+          {expense.note && (
+            <Text style={[styles.note, isDark && styles.textSecondaryDark]}>
+              {expense.note}
+            </Text>
+          )}
         </View>
       </View>
       <View style={styles.rightSection}>
-        <Text style={styles.amount}>
+        <Text style={[styles.amount, isDark && styles.textDark]}>
           {formatCurrency(expense.amount, currencySymbol)}
         </Text>
         {onDelete && (
@@ -118,5 +128,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#FF3B30",
     fontWeight: "500",
+  }, // Dark mode styles
+  containerDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
   },
 });

@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { CategoryTotal } from "@/src/types/expense";
 import { formatCurrency } from "@/src/utils/calculations";
 import { CATEGORY_COLORS } from "@/src/utils/constants";
@@ -14,10 +15,15 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
   categoryTotals,
   title = "Category Distribution",
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   if (categoryTotals.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>No data to display</Text>
+      <View style={[styles.emptyContainer, isDark && styles.containerDark]}>
+        <Text style={[styles.emptyText, isDark && styles.textSecondaryDark]}>
+          No data to display
+        </Text>
       </View>
     );
   }
@@ -26,15 +32,15 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
     name: item.category,
     amount: item.amount,
     color: CATEGORY_COLORS[item.category],
-    legendFontColor: "#666",
+    legendFontColor: isDark ? "#aaa" : "#666",
     legendFontSize: 13,
   }));
 
   const screenWidth = Dimensions.get("window").width;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+    <View style={[styles.container, isDark && styles.containerDark]}>
+      <Text style={[styles.title, isDark && styles.textDark]}>{title}</Text>
       <PieChart
         data={chartData}
         width={screenWidth - 40}
@@ -57,7 +63,9 @@ export const CategoryPieChart: React.FC<CategoryPieChartProps> = ({
                 { backgroundColor: CATEGORY_COLORS[item.category] },
               ]}
             />
-            <Text style={styles.legendText}>
+            <Text
+              style={[styles.legendText, isDark && styles.textSecondaryDark]}
+            >
               {item.category}: {formatCurrency(item.amount)} (
               {item.percentage.toFixed(1)}%)
             </Text>
@@ -114,5 +122,14 @@ const styles = StyleSheet.create({
   legendText: {
     fontSize: 13,
     color: "#666",
+  },
+  containerDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
   },
 });

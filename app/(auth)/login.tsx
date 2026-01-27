@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/src/context/AuthContext";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { router } from "expo-router";
@@ -16,6 +17,8 @@ import {
 } from "react-native";
 
 export default function LoginScreen() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { signIn, isLoading } = useAuth();
@@ -64,8 +67,9 @@ export default function LoginScreen() {
 
           <View style={styles.form}>
             <TextInput
-              style={styles.input}
+              style={[styles.input, isDark && styles.inputDark]}
               placeholder="Email"
+              placeholderTextColor={isDark ? "#888" : "#999"}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -74,8 +78,9 @@ export default function LoginScreen() {
             />
 
             <TextInput
-              style={styles.input}
+              style={[styles.input, isDark && styles.inputDark]}
               placeholder="Password"
+              placeholderTextColor={isDark ? "#888" : "#999"}
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -182,5 +187,11 @@ const styles = StyleSheet.create({
   linkText: {
     color: "#007AFF",
     fontSize: 16,
+  },
+  // Dark mode styles
+  inputDark: {
+    backgroundColor: "#1c1c1e",
+    borderColor: "#333",
+    color: "#fff",
   },
 });

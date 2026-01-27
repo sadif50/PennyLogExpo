@@ -1,8 +1,9 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Category } from "@/src/types/expense";
 import {
-    CATEGORIES,
-    CATEGORY_COLORS,
-    CATEGORY_ICONS,
+  CATEGORIES,
+  CATEGORY_COLORS,
+  CATEGORY_ICONS,
 } from "@/src/utils/constants";
 import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
@@ -16,6 +17,9 @@ export const CategoryPicker: React.FC<CategoryPickerProps> = ({
   selectedCategory,
   onSelectCategory,
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   return (
     <ScrollView
       horizontal
@@ -42,7 +46,7 @@ export const CategoryPicker: React.FC<CategoryPickerProps> = ({
             <Text
               style={[
                 styles.categoryText,
-                { color: isSelected ? "#fff" : "#1a1a1a" },
+                { color: isSelected ? "#fff" : isDark ? "#fff" : "#1a1a1a" },
               ]}
             >
               {category}

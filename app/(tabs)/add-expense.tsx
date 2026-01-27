@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { ExpenseForm } from "@/src/components/ExpenseForm";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { router } from "expo-router";
@@ -12,6 +13,8 @@ import {
 
 export default function AddExpenseScreen() {
   const { addExpense } = useExpenses();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
 
   const handleSubmit = async (data: {
     title: string;
@@ -35,12 +38,12 @@ export default function AddExpenseScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, isDark && styles.containerDark]}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       keyboardVerticalOffset={90}
     >
       <ScrollView
-        style={styles.scrollView}
+        style={[styles.scrollView, isDark && styles.scrollViewDark]}
         contentContainerStyle={styles.contentContainer}
         keyboardShouldPersistTaps="handled"
       >
@@ -60,5 +63,11 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingBottom: 40,
+  },
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  scrollViewDark: {
+    backgroundColor: "#000",
   },
 });

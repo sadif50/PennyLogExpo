@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { ExpenseItem } from "@/src/components/ExpenseItem";
 import { SummaryCard } from "@/src/components/SummaryCard";
 import { SyncButton } from "@/src/components/SyncButton";
@@ -30,6 +31,8 @@ import {
 } from "react-native";
 
 export default function HomeScreen() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const { getMonthlySummary, expenses } = useExpenses();
   const { settings, checkAndRolloverMonth } = useSettings();
   const { getSummary: getDebtSummary } = useDebts();
@@ -83,13 +86,17 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, isDark && styles.containerDark]}
       contentContainerStyle={styles.contentContainer}
     >
       <View style={styles.headerRow}>
         <View style={styles.header}>
-          <Text style={styles.monthTitle}>{getMonthName(currentMonth)}</Text>
-          <Text style={styles.subtitle}>Your expense summary</Text>
+          <Text style={[styles.monthTitle, isDark && styles.textDark]}>
+            {getMonthName(currentMonth)}
+          </Text>
+          <Text style={[styles.subtitle, isDark && styles.textSecondaryDark]}>
+            Your expense summary
+          </Text>
         </View>
         <SyncButton />
       </View>
@@ -103,21 +110,33 @@ export default function HomeScreen() {
       />
 
       <View style={styles.periodSummaryContainer}>
-        <View style={styles.periodCard}>
-          <Text style={styles.periodLabel}>Today</Text>
-          <Text style={styles.periodAmount}>
+        <View style={[styles.periodCard, isDark && styles.cardDark]}>
+          <Text
+            style={[styles.periodLabel, isDark && styles.textSecondaryDark]}
+          >
+            Today
+          </Text>
+          <Text style={[styles.periodAmount, isDark && styles.textDark]}>
             {formatCurrency(todayTotal, currencySymbol)}
           </Text>
         </View>
-        <View style={styles.periodCard}>
-          <Text style={styles.periodLabel}>Yesterday</Text>
-          <Text style={styles.periodAmount}>
+        <View style={[styles.periodCard, isDark && styles.cardDark]}>
+          <Text
+            style={[styles.periodLabel, isDark && styles.textSecondaryDark]}
+          >
+            Yesterday
+          </Text>
+          <Text style={[styles.periodAmount, isDark && styles.textDark]}>
             {formatCurrency(yesterdayTotal, currencySymbol)}
           </Text>
         </View>
-        <View style={styles.periodCard}>
-          <Text style={styles.periodLabel}>This Week</Text>
-          <Text style={styles.periodAmount}>
+        <View style={[styles.periodCard, isDark && styles.cardDark]}>
+          <Text
+            style={[styles.periodLabel, isDark && styles.textSecondaryDark]}
+          >
+            This Week
+          </Text>
+          <Text style={[styles.periodAmount, isDark && styles.textDark]}>
             {formatCurrency(thisWeekTotal, currencySymbol)}
           </Text>
         </View>
@@ -125,9 +144,11 @@ export default function HomeScreen() {
 
       {settings.monthlyBudget > 0 && (
         <View style={styles.budgetSection}>
-          <View style={styles.budgetCard}>
+          <View style={[styles.budgetCard, isDark && styles.cardDark]}>
             <View style={styles.budgetHeader}>
-              <Text style={styles.budgetTitle}>Monthly Budget</Text>
+              <Text style={[styles.budgetTitle, isDark && styles.textDark]}>
+                Monthly Budget
+              </Text>
               <TouchableOpacity onPress={() => router.push("/settings")}>
                 <Text style={styles.editLink}>Edit</Text>
               </TouchableOpacity>
@@ -165,9 +186,9 @@ export default function HomeScreen() {
 
       {settings.depositBalance > 0 && (
         <View style={styles.depositSection}>
-          <View style={styles.depositCard}>
+          <View style={[styles.depositCard, isDark && styles.cardDark]}>
             <View style={styles.depositHeader}>
-              <Text style={styles.depositTitle}>
+              <Text style={[styles.depositTitle, isDark && styles.textDark]}>
                 Deposit Balance (Cash in Hand)
               </Text>
               <TouchableOpacity onPress={() => router.push("/settings")}>
@@ -209,16 +230,22 @@ export default function HomeScreen() {
       {(debtSummary.totalPendingGiven > 0 ||
         debtSummary.totalPendingTaken > 0) && (
         <View style={styles.debtSection}>
-          <View style={styles.debtCard}>
+          <View style={[styles.debtCard, isDark && styles.cardDark]}>
             <View style={styles.debtHeader}>
-              <Text style={styles.debtTitle}>Debt Summary</Text>
+              <Text style={[styles.debtTitle, isDark && styles.textDark]}>
+                Debt Summary
+              </Text>
               <TouchableOpacity onPress={() => router.push("/debts")}>
                 <Text style={styles.editLink}>View All</Text>
               </TouchableOpacity>
             </View>
             <View style={styles.debtRow}>
               <View style={styles.debtItem}>
-                <Text style={styles.debtLabel}>Money Given</Text>
+                <Text
+                  style={[styles.debtLabel, isDark && styles.textSecondaryDark]}
+                >
+                  Money Given
+                </Text>
                 <Text style={[styles.debtValue, styles.debtGiven]}>
                   {formatCurrency(
                     debtSummary.totalPendingGiven,
@@ -227,7 +254,11 @@ export default function HomeScreen() {
                 </Text>
               </View>
               <View style={styles.debtItem}>
-                <Text style={styles.debtLabel}>Money Taken</Text>
+                <Text
+                  style={[styles.debtLabel, isDark && styles.textSecondaryDark]}
+                >
+                  Money Taken
+                </Text>
                 <Text style={[styles.debtValue, styles.debtTaken]}>
                   {formatCurrency(
                     debtSummary.totalPendingTaken,
@@ -236,7 +267,11 @@ export default function HomeScreen() {
                 </Text>
               </View>
               <View style={styles.debtItem}>
-                <Text style={styles.debtLabel}>Net Balance</Text>
+                <Text
+                  style={[styles.debtLabel, isDark && styles.textSecondaryDark]}
+                >
+                  Net Balance
+                </Text>
                 <Text
                   style={[
                     styles.debtValue,
@@ -250,7 +285,12 @@ export default function HomeScreen() {
                     currencySymbol,
                   )}
                 </Text>
-                <Text style={styles.debtNetLabel}>
+                <Text
+                  style={[
+                    styles.debtNetLabel,
+                    isDark && styles.textSecondaryDark,
+                  ]}
+                >
                   {debtSummary.netDebt >= 0
                     ? "Others owe you"
                     : "You owe others"}
@@ -258,8 +298,12 @@ export default function HomeScreen() {
               </View>
             </View>
             {debtSummary.overdueCount > 0 && (
-              <View style={styles.debtWarning}>
-                <Text style={styles.debtWarningText}>
+              <View
+                style={[styles.debtWarning, isDark && styles.debtWarningDark]}
+              >
+                <Text
+                  style={[styles.debtWarningText, isDark && styles.textDark]}
+                >
                   ⚠️ {debtSummary.overdueCount} overdue debt
                   {debtSummary.overdueCount > 1 ? "s" : ""}
                 </Text>
@@ -270,10 +314,15 @@ export default function HomeScreen() {
       )}
 
       {categoryTotals.length > 0 && (
-        <View style={styles.categorySection}>
-          <Text style={styles.sectionTitle}>Top Categories</Text>
+        <View style={[styles.categorySection, isDark && styles.cardDark]}>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Top Categories
+          </Text>
           {categoryTotals.slice(0, 3).map((item) => (
-            <View key={item.category} style={styles.categoryRow}>
+            <View
+              key={item.category}
+              style={[styles.categoryRow, isDark && styles.categoryRowDark]}
+            >
               <View style={styles.categoryLeft}>
                 <View
                   style={[
@@ -281,13 +330,22 @@ export default function HomeScreen() {
                     { backgroundColor: CATEGORY_COLORS[item.category] },
                   ]}
                 />
-                <Text style={styles.categoryName}>{item.category}</Text>
+                <Text style={[styles.categoryName, isDark && styles.textDark]}>
+                  {item.category}
+                </Text>
               </View>
               <View style={styles.categoryRight}>
-                <Text style={styles.categoryAmount}>
+                <Text
+                  style={[styles.categoryAmount, isDark && styles.textDark]}
+                >
                   {formatCurrency(item.amount, currencySymbol)}
                 </Text>
-                <Text style={styles.categoryPercentage}>
+                <Text
+                  style={[
+                    styles.categoryPercentage,
+                    isDark && styles.textSecondaryDark,
+                  ]}
+                >
                   {item.percentage.toFixed(0)}%
                 </Text>
               </View>
@@ -299,7 +357,9 @@ export default function HomeScreen() {
       {recentExpenses.length > 0 && (
         <View style={styles.recentSection}>
           <View style={styles.recentHeader}>
-            <Text style={styles.sectionTitle}>Recent Expenses</Text>
+            <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+              Recent Expenses
+            </Text>
             <TouchableOpacity onPress={() => router.push("/expenses")}>
               <Text style={styles.viewAllText}>View All</Text>
             </TouchableOpacity>
@@ -316,8 +376,10 @@ export default function HomeScreen() {
 
       {expenses.length === 0 && (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyTitle}>Welcome to PennyLog!</Text>
-          <Text style={styles.emptyText}>
+          <Text style={[styles.emptyTitle, isDark && styles.textDark]}>
+            Welcome to PennyLog!
+          </Text>
+          <Text style={[styles.emptyText, isDark && styles.textSecondaryDark]}>
             Start tracking your expenses by adding your first transaction
           </Text>
           <TouchableOpacity
@@ -671,5 +733,25 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#856404",
     fontWeight: "600",
+  },
+  // Dark mode styles
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  cardDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
+  },
+  debtWarningDark: {
+    backgroundColor: "#2c2c2e",
+    borderLeftColor: "#FFA500",
+  },
+  categoryRowDark: {
+    borderBottomColor: "#333",
   },
 });

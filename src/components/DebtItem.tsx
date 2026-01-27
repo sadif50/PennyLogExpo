@@ -3,6 +3,7 @@
  * Displays a single debt transaction
  */
 
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import dayjs from "dayjs";
 import React from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -20,6 +21,8 @@ export const DebtItem: React.FC<DebtItemProps> = ({
   onSettle,
   onDelete,
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const isOverdue = isDebtOverdue(debt);
   const isPending = debt.status === "PENDING";
 
@@ -50,13 +53,16 @@ export const DebtItem: React.FC<DebtItemProps> = ({
     <View
       style={[
         styles.container,
+        isDark && styles.containerDark,
         debt.type === "GIVEN" ? styles.givenContainer : styles.takenContainer,
         !isPending && styles.settledContainer,
       ]}
     >
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.personName}>{debt.personName}</Text>
+          <Text style={[styles.personName, isDark && styles.textDark]}>
+            {debt.personName}
+          </Text>
           <View style={styles.badges}>
             <View
               style={[
@@ -80,26 +86,40 @@ export const DebtItem: React.FC<DebtItemProps> = ({
             )}
           </View>
         </View>
-        <Text style={styles.amount}>৳{debt.amount.toFixed(2)}</Text>
+        <Text style={[styles.amount, isDark && styles.textDark]}>
+          ৳{debt.amount.toFixed(2)}
+        </Text>
       </View>
 
       <View style={styles.details}>
-        <Text style={styles.date}>
+        <Text style={[styles.date, isDark && styles.textSecondaryDark]}>
           Date: {dayjs(debt.date).format("MMM D, YYYY")}
         </Text>
         {debt.dueDate && (
-          <Text style={[styles.dueDate, isOverdue && styles.overdueDateText]}>
+          <Text
+            style={[
+              styles.dueDate,
+              isDark && styles.textSecondaryDark,
+              isOverdue && styles.overdueDateText,
+            ]}
+          >
             Due: {dayjs(debt.dueDate).format("MMM D, YYYY")}
           </Text>
         )}
         {debt.settledDate && (
-          <Text style={styles.settledDate}>
+          <Text
+            style={[styles.settledDate, isDark && styles.textSecondaryDark]}
+          >
             Settled: {dayjs(debt.settledDate).format("MMM D, YYYY")}
           </Text>
         )}
       </View>
 
-      {debt.note && <Text style={styles.note}>{debt.note}</Text>}
+      {debt.note && (
+        <Text style={[styles.note, isDark && styles.textSecondaryDark]}>
+          {debt.note}
+        </Text>
+      )}
 
       <View style={styles.actions}>
         {isPending && (
@@ -260,5 +280,15 @@ const styles = StyleSheet.create({
     color: "#FF6B6B",
     fontWeight: "600",
     fontSize: 14,
+  },
+  // Dark mode styles
+  containerDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
   },
 });

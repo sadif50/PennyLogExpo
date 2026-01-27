@@ -1,24 +1,27 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { CategoryPieChart } from "@/src/components/charts/CategoryPieChart";
 import { MonthlyBarChart } from "@/src/components/charts/MonthlyBarChart";
 import { SummaryCard } from "@/src/components/SummaryCard";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import {
-    getCategoryTotals,
-    getMonthlyTotalsForYear,
-    getUniqueYears,
+  getCategoryTotals,
+  getMonthlyTotalsForYear,
+  getUniqueYears,
 } from "@/src/utils/calculations";
 import { getCurrentMonthKey, getCurrentYear } from "@/src/utils/date";
 import React, { useState } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 export default function AnalyticsScreen() {
   const { getMonthlySummary, getYearlySummary, expenses } = useExpenses();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const years = getUniqueYears(expenses);
   const [selectedYear, setSelectedYear] = useState(getCurrentYear());
 
@@ -40,11 +43,13 @@ export default function AnalyticsScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, isDark && styles.containerDark]}
       contentContainerStyle={styles.contentContainer}
     >
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Current Month Overview</Text>
+        <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+          Current Month Overview
+        </Text>
         <SummaryCard
           title="Total Spent This Month"
           amount={monthlySummary.total}
@@ -59,7 +64,9 @@ export default function AnalyticsScreen() {
 
       <View style={styles.section}>
         <View style={styles.yearHeader}>
-          <Text style={styles.sectionTitle}>Yearly Analytics</Text>
+          <Text style={[styles.sectionTitle, isDark && styles.textDark]}>
+            Yearly Analytics
+          </Text>
           {years.length > 1 && (
             <View style={styles.yearSelector}>
               {years.map((year) => (
@@ -67,6 +74,7 @@ export default function AnalyticsScreen() {
                   key={year}
                   style={[
                     styles.yearButton,
+                    isDark && styles.yearButtonDark,
                     selectedYear === year && styles.yearButtonActive,
                   ]}
                   onPress={() => setSelectedYear(year)}
@@ -74,6 +82,7 @@ export default function AnalyticsScreen() {
                   <Text
                     style={[
                       styles.yearText,
+                      isDark && styles.textDark,
                       selectedYear === year && styles.yearTextActive,
                     ]}
                   >
@@ -150,5 +159,14 @@ const styles = StyleSheet.create({
   },
   yearTextActive: {
     color: "#fff",
+  },
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  yearButtonDark: {
+    backgroundColor: "#2c2c2e",
   },
 });

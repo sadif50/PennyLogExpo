@@ -3,6 +3,7 @@
  * Displays summary statistics for debts
  */
 
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { DebtSummary } from "../types/debt";
@@ -14,28 +15,45 @@ interface DebtSummaryCardProps {
 export const DebtSummaryCard: React.FC<DebtSummaryCardProps> = ({
   summary,
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <View style={[styles.card, styles.givenCard]}>
-          <Text style={styles.label}>Money Given</Text>
-          <Text style={styles.amount}>
+        <View
+          style={[styles.card, styles.givenCard, isDark && styles.cardDark]}
+        >
+          <Text style={[styles.label, isDark && styles.textSecondaryDark]}>
+            Money Given
+          </Text>
+          <Text style={[styles.amount, isDark && styles.textDark]}>
             ৳{summary.totalPendingGiven.toFixed(2)}
           </Text>
-          <Text style={styles.subtitle}>Pending</Text>
+          <Text style={[styles.subtitle, isDark && styles.textSecondaryDark]}>
+            Pending
+          </Text>
         </View>
 
-        <View style={[styles.card, styles.takenCard]}>
-          <Text style={styles.label}>Money Taken</Text>
-          <Text style={styles.amount}>
+        <View
+          style={[styles.card, styles.takenCard, isDark && styles.cardDark]}
+        >
+          <Text style={[styles.label, isDark && styles.textSecondaryDark]}>
+            Money Taken
+          </Text>
+          <Text style={[styles.amount, isDark && styles.textDark]}>
             ৳{summary.totalPendingTaken.toFixed(2)}
           </Text>
-          <Text style={styles.subtitle}>Pending</Text>
+          <Text style={[styles.subtitle, isDark && styles.textSecondaryDark]}>
+            Pending
+          </Text>
         </View>
       </View>
 
-      <View style={[styles.card, styles.netCard]}>
-        <Text style={styles.label}>Net Balance</Text>
+      <View style={[styles.card, styles.netCard, isDark && styles.cardDark]}>
+        <Text style={[styles.label, isDark && styles.textSecondaryDark]}>
+          Net Balance
+        </Text>
         <Text
           style={[
             styles.netAmount,
@@ -44,7 +62,7 @@ export const DebtSummaryCard: React.FC<DebtSummaryCardProps> = ({
         >
           ৳{Math.abs(summary.netDebt).toFixed(2)}
         </Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, isDark && styles.textSecondaryDark]}>
           {summary.netDebt >= 0 ? "Others owe you" : "You owe others"}
         </Text>
       </View>
@@ -130,5 +148,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#856404",
     fontWeight: "600",
+  },
+  // Dark mode styles
+  cardDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
   },
 });

@@ -3,6 +3,7 @@
  * Main screen for managing debt transactions
  */
 
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { DebtForm } from "@/src/components/DebtForm";
 import { DebtItem } from "@/src/components/DebtItem";
 import { DebtSummaryCard } from "@/src/components/DebtSummaryCard";
@@ -10,19 +11,21 @@ import { useDebts } from "@/src/context/DebtContext";
 import { NewDebtTransaction } from "@/src/types/debt";
 import React, { useState } from "react";
 import {
-    Alert,
-    FlatList,
-    Modal,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  FlatList,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 type FilterType = "ALL" | "GIVEN" | "TAKEN";
 type StatusFilter = "ALL" | "PENDING" | "SETTLED";
 
 export default function DebtsScreen() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const { debts, isLoading, addDebt, settleDebt, deleteDebt, getSummary } =
     useDebts();
 
@@ -75,12 +78,17 @@ export default function DebtsScreen() {
       <DebtSummaryCard summary={summary} />
 
       {/* Filter Buttons */}
-      <View style={styles.filterContainer}>
-        <Text style={styles.filterLabel}>Type:</Text>
+      <View
+        style={[styles.filterContainer, isDark && styles.filterContainerDark]}
+      >
+        <Text style={[styles.filterLabel, isDark && styles.textDark]}>
+          Type:
+        </Text>
         <View style={styles.filterButtons}>
           <TouchableOpacity
             style={[
               styles.filterButton,
+              isDark && styles.filterButtonDark,
               filterType === "ALL" && styles.filterButtonActive,
             ]}
             onPress={() => setFilterType("ALL")}
@@ -88,6 +96,7 @@ export default function DebtsScreen() {
             <Text
               style={[
                 styles.filterButtonText,
+                isDark && styles.textDark,
                 filterType === "ALL" && styles.filterButtonTextActive,
               ]}
             >
@@ -97,6 +106,7 @@ export default function DebtsScreen() {
           <TouchableOpacity
             style={[
               styles.filterButton,
+              isDark && styles.filterButtonDark,
               filterType === "GIVEN" && styles.filterButtonActive,
             ]}
             onPress={() => setFilterType("GIVEN")}
@@ -104,6 +114,7 @@ export default function DebtsScreen() {
             <Text
               style={[
                 styles.filterButtonText,
+                isDark && styles.textDark,
                 filterType === "GIVEN" && styles.filterButtonTextActive,
               ]}
             >
@@ -113,6 +124,7 @@ export default function DebtsScreen() {
           <TouchableOpacity
             style={[
               styles.filterButton,
+              isDark && styles.filterButtonDark,
               filterType === "TAKEN" && styles.filterButtonActive,
             ]}
             onPress={() => setFilterType("TAKEN")}
@@ -120,6 +132,7 @@ export default function DebtsScreen() {
             <Text
               style={[
                 styles.filterButtonText,
+                isDark && styles.textDark,
                 filterType === "TAKEN" && styles.filterButtonTextActive,
               ]}
             >
@@ -129,12 +142,17 @@ export default function DebtsScreen() {
         </View>
       </View>
 
-      <View style={styles.filterContainer}>
-        <Text style={styles.filterLabel}>Status:</Text>
+      <View
+        style={[styles.filterContainer, isDark && styles.filterContainerDark]}
+      >
+        <Text style={[styles.filterLabel, isDark && styles.textDark]}>
+          Status:
+        </Text>
         <View style={styles.filterButtons}>
           <TouchableOpacity
             style={[
               styles.filterButton,
+              isDark && styles.filterButtonDark,
               filterStatus === "PENDING" && styles.filterButtonActive,
             ]}
             onPress={() => setFilterStatus("PENDING")}
@@ -142,6 +160,7 @@ export default function DebtsScreen() {
             <Text
               style={[
                 styles.filterButtonText,
+                isDark && styles.textDark,
                 filterStatus === "PENDING" && styles.filterButtonTextActive,
               ]}
             >
@@ -151,6 +170,7 @@ export default function DebtsScreen() {
           <TouchableOpacity
             style={[
               styles.filterButton,
+              isDark && styles.filterButtonDark,
               filterStatus === "SETTLED" && styles.filterButtonActive,
             ]}
             onPress={() => setFilterStatus("SETTLED")}
@@ -158,6 +178,7 @@ export default function DebtsScreen() {
             <Text
               style={[
                 styles.filterButtonText,
+                isDark && styles.textDark,
                 filterStatus === "SETTLED" && styles.filterButtonTextActive,
               ]}
             >
@@ -167,6 +188,7 @@ export default function DebtsScreen() {
           <TouchableOpacity
             style={[
               styles.filterButton,
+              isDark && styles.filterButtonDark,
               filterStatus === "ALL" && styles.filterButtonActive,
             ]}
             onPress={() => setFilterStatus("ALL")}
@@ -174,6 +196,7 @@ export default function DebtsScreen() {
             <Text
               style={[
                 styles.filterButtonText,
+                isDark && styles.textDark,
                 filterStatus === "ALL" && styles.filterButtonTextActive,
               ]}
             >
@@ -183,8 +206,8 @@ export default function DebtsScreen() {
         </View>
       </View>
 
-      <View style={styles.listHeader}>
-        <Text style={styles.listHeaderText}>
+      <View style={[styles.listHeader, isDark && styles.listHeaderDark]}>
+        <Text style={[styles.listHeaderText, isDark && styles.textDark]}>
           {filteredDebts.length} Transaction
           {filteredDebts.length !== 1 ? "s" : ""}
         </Text>
@@ -195,8 +218,10 @@ export default function DebtsScreen() {
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <Text style={styles.emptyStateIcon}>💰</Text>
-      <Text style={styles.emptyStateTitle}>No Debts Found</Text>
-      <Text style={styles.emptyStateText}>
+      <Text style={[styles.emptyStateTitle, isDark && styles.textDark]}>
+        No Debts Found
+      </Text>
+      <Text style={[styles.emptyStateText, isDark && styles.textSecondaryDark]}>
         {filterStatus === "PENDING" && filterType === "ALL"
           ? "You have no pending debts. Tap the + button to add one."
           : "No debts match your current filters."}
@@ -207,13 +232,15 @@ export default function DebtsScreen() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>Loading debts...</Text>
+        <Text style={[styles.loadingText, isDark && styles.textDark]}>
+          Loading debts...
+        </Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isDark && styles.containerDark]}>
       <FlatList
         data={filteredDebts}
         keyExtractor={(item) => item.id}
@@ -250,10 +277,14 @@ export default function DebtsScreen() {
         presentationStyle="pageSheet"
       >
         <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Add Debt Transaction</Text>
+          <View style={[styles.modalHeader, isDark && styles.modalHeaderDark]}>
+            <Text style={[styles.modalTitle, isDark && styles.textDark]}>
+              Add Debt Transaction
+            </Text>
             <TouchableOpacity onPress={() => setShowAddForm(false)}>
-              <Text style={styles.modalClose}>✕</Text>
+              <Text style={[styles.modalClose, isDark && styles.textDark]}>
+                ✕
+              </Text>
             </TouchableOpacity>
           </View>
           <DebtForm
@@ -406,5 +437,28 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: "#666",
     fontWeight: "300",
+  },
+  // Dark mode styles
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  filterButtonDark: {
+    backgroundColor: "#2c2c2e",
+  },
+  filterContainerDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  listHeaderDark: {
+    backgroundColor: "#2c2c2e",
+  },
+  modalHeaderDark: {
+    backgroundColor: "#1c1c1e",
+    borderBottomColor: "#333",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
   },
 });

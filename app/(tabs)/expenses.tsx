@@ -1,3 +1,4 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { ExpenseItem } from "@/src/components/ExpenseItem";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { useSettings } from "@/src/context/SettingsContext";
@@ -24,6 +25,8 @@ import {
 type FilterType = "all" | "today" | "yesterday" | "week" | "month" | "year";
 
 export default function ExpensesScreen() {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const { expenses, deleteExpense, isLoading } = useExpenses();
   const { settings } = useSettings();
   const currencySymbol = CURRENCY_SYMBOLS[settings.currency] || "৳";
@@ -88,8 +91,10 @@ export default function ExpensesScreen() {
   const total = filteredExpenses.reduce((sum, exp) => sum + exp.amount, 0);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.filterContainer}>
+    <View style={[styles.container, isDark && styles.containerDark]}>
+      <View
+        style={[styles.filterContainer, isDark && styles.filterContainerDark]}
+      >
         <FlatList
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -101,6 +106,7 @@ export default function ExpensesScreen() {
               <TouchableOpacity
                 style={[
                   styles.filterButton,
+                  isDark && styles.filterButtonDark,
                   isSelected && styles.filterButtonActive,
                 ]}
                 onPress={() => setSelectedFilter(item.key)}
@@ -108,6 +114,7 @@ export default function ExpensesScreen() {
                 <Text
                   style={[
                     styles.filterText,
+                    isDark && styles.textDark,
                     isSelected && styles.filterTextActive,
                   ]}
                 >
@@ -121,8 +128,12 @@ export default function ExpensesScreen() {
       </View>
 
       {filteredExpenses.length > 0 && (
-        <View style={styles.totalContainer}>
-          <Text style={styles.totalLabel}>Total:</Text>
+        <View
+          style={[styles.totalContainer, isDark && styles.totalContainerDark]}
+        >
+          <Text style={[styles.totalLabel, isDark && styles.textDark]}>
+            Total:
+          </Text>
           <Text style={styles.totalAmount}>
             {formatCurrency(total, currencySymbol)}
           </Text>
@@ -131,12 +142,18 @@ export default function ExpensesScreen() {
 
       {isLoading ? (
         <View style={styles.centerContainer}>
-          <Text style={styles.emptyText}>Loading...</Text>
+          <Text style={[styles.emptyText, isDark && styles.textSecondaryDark]}>
+            Loading...
+          </Text>
         </View>
       ) : filteredExpenses.length === 0 ? (
         <View style={styles.centerContainer}>
-          <Text style={styles.emptyText}>No expenses yet</Text>
-          <Text style={styles.emptySubtext}>
+          <Text style={[styles.emptyText, isDark && styles.textSecondaryDark]}>
+            No expenses yet
+          </Text>
+          <Text
+            style={[styles.emptySubtext, isDark && styles.textTertiaryDark]}
+          >
             Start tracking by adding your first expense
           </Text>
         </View>
@@ -222,5 +239,28 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     color: "#007AFF",
+  },
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  filterContainerDark: {
+    backgroundColor: "#1c1c1e",
+    borderBottomColor: "#333",
+  },
+  filterButtonDark: {
+    backgroundColor: "#2c2c2e",
+  },
+  totalContainerDark: {
+    backgroundColor: "#1c1c1e",
+    borderBottomColor: "#333",
+  },
+  textDark: {
+    color: "#fff",
+  },
+  textSecondaryDark: {
+    color: "#aaa",
+  },
+  textTertiaryDark: {
+    color: "#888",
   },
 });

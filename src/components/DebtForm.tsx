@@ -3,18 +3,19 @@
  * Form for adding new debt transactions
  */
 
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import dayjs from "dayjs";
 import React, { useState } from "react";
 import {
-    Alert,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { DebtType, NewDebtTransaction } from "../types/debt";
 
@@ -24,6 +25,8 @@ interface DebtFormProps {
 }
 
 export const DebtForm: React.FC<DebtFormProps> = ({ onSubmit, onCancel }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const [type, setType] = useState<DebtType>("GIVEN");
   const [amount, setAmount] = useState("");
   const [personName, setPersonName] = useState("");
@@ -83,10 +86,15 @@ export const DebtForm: React.FC<DebtFormProps> = ({ onSubmit, onCancel }) => {
   };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={[styles.container, isDark && styles.containerDark]}
+      showsVerticalScrollIndicator={false}
+    >
       {/* Type Selector */}
-      <View style={styles.section}>
-        <Text style={styles.label}>Transaction Type</Text>
+      <View style={[styles.section, isDark && styles.sectionDark]}>
+        <Text style={[styles.label, isDark && styles.labelDark]}>
+          Transaction Type
+        </Text>
         <View style={styles.typeSelector}>
           <TouchableOpacity
             style={[
@@ -121,7 +129,7 @@ export const DebtForm: React.FC<DebtFormProps> = ({ onSubmit, onCancel }) => {
             </Text>
           </TouchableOpacity>
         </View>
-        <Text style={styles.hint}>
+        <Text style={[styles.hint, isDark && styles.hintDark]}>
           {type === "GIVEN"
             ? "You are lending money to someone"
             : "You are borrowing money from someone"}
@@ -129,10 +137,12 @@ export const DebtForm: React.FC<DebtFormProps> = ({ onSubmit, onCancel }) => {
       </View>
 
       {/* Person Name */}
-      <View style={styles.section}>
-        <Text style={styles.label}>Person Name *</Text>
+      <View style={[styles.section, isDark && styles.sectionDark]}>
+        <Text style={[styles.label, isDark && styles.labelDark]}>
+          Person Name *
+        </Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, isDark && styles.inputDark]}
           value={personName}
           onChangeText={setPersonName}
           placeholder={
@@ -140,31 +150,37 @@ export const DebtForm: React.FC<DebtFormProps> = ({ onSubmit, onCancel }) => {
               ? "Who did you give money to?"
               : "Who did you borrow from?"
           }
-          placeholderTextColor="#999"
+          placeholderTextColor={isDark ? "#888" : "#999"}
         />
       </View>
 
       {/* Amount */}
-      <View style={styles.section}>
-        <Text style={styles.label}>Amount (৳) *</Text>
+      <View style={[styles.section, isDark && styles.sectionDark]}>
+        <Text style={[styles.label, isDark && styles.labelDark]}>
+          Amount (৳) *
+        </Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, isDark && styles.inputDark]}
           value={amount}
           onChangeText={setAmount}
           placeholder="0.00"
-          placeholderTextColor="#999"
+          placeholderTextColor={isDark ? "#888" : "#999"}
           keyboardType="decimal-pad"
         />
       </View>
 
       {/* Date */}
-      <View style={styles.section}>
-        <Text style={styles.label}>Transaction Date *</Text>
+      <View style={[styles.section, isDark && styles.sectionDark]}>
+        <Text style={[styles.label, isDark && styles.labelDark]}>
+          Transaction Date *
+        </Text>
         <TouchableOpacity
-          style={styles.dateButton}
+          style={[styles.dateButton, isDark && styles.dateButtonDark]}
           onPress={() => setShowDatePicker(true)}
         >
-          <Text style={styles.dateButtonText}>
+          <Text
+            style={[styles.dateButtonText, isDark && styles.dateButtonTextDark]}
+          >
             {dayjs(date).format("MMM D, YYYY")}
           </Text>
         </TouchableOpacity>
@@ -185,34 +201,58 @@ export const DebtForm: React.FC<DebtFormProps> = ({ onSubmit, onCancel }) => {
       </View>
 
       {/* Due Date */}
-      <View style={styles.section}>
-        <Text style={styles.label}>Due Date (Optional)</Text>
+      <View style={[styles.section, isDark && styles.sectionDark]}>
+        <Text style={[styles.label, isDark && styles.labelDark]}>
+          Due Date (Optional)
+        </Text>
         {dueDate ? (
           <View style={styles.dueDateContainer}>
             <TouchableOpacity
-              style={styles.dateButton}
+              style={[styles.dateButton, isDark && styles.dateButtonDark]}
               onPress={() => setShowDueDatePicker(true)}
             >
-              <Text style={styles.dateButtonText}>
+              <Text
+                style={[
+                  styles.dateButtonText,
+                  isDark && styles.dateButtonTextDark,
+                ]}
+              >
                 {dayjs(dueDate).format("MMM D, YYYY")}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.clearButton}
+              style={[styles.clearButton, isDark && styles.clearButtonDark]}
               onPress={() => setDueDate(undefined)}
             >
-              <Text style={styles.clearButtonText}>Clear</Text>
+              <Text
+                style={[
+                  styles.clearButtonText,
+                  isDark && styles.clearButtonTextDark,
+                ]}
+              >
+                Clear
+              </Text>
             </TouchableOpacity>
           </View>
         ) : (
           <TouchableOpacity
-            style={styles.addDueDateButton}
+            style={[
+              styles.addDueDateButton,
+              isDark && styles.addDueDateButtonDark,
+            ]}
             onPress={() => {
               setDueDate(new Date());
               setShowDueDatePicker(true);
             }}
           >
-            <Text style={styles.addDueDateButtonText}>+ Set Due Date</Text>
+            <Text
+              style={[
+                styles.addDueDateButtonText,
+                isDark && styles.addDueDateButtonTextDark,
+              ]}
+            >
+              + Set Due Date
+            </Text>
           </TouchableOpacity>
         )}
         {showDueDatePicker && dueDate && (
@@ -232,14 +272,16 @@ export const DebtForm: React.FC<DebtFormProps> = ({ onSubmit, onCancel }) => {
       </View>
 
       {/* Note */}
-      <View style={styles.section}>
-        <Text style={styles.label}>Note (Optional)</Text>
+      <View style={[styles.section, isDark && styles.sectionDark]}>
+        <Text style={[styles.label, isDark && styles.labelDark]}>
+          Note (Optional)
+        </Text>
         <TextInput
-          style={[styles.input, styles.textArea]}
+          style={[styles.input, styles.textArea, isDark && styles.inputDark]}
           value={note}
           onChangeText={setNote}
           placeholder="Add a note or description..."
-          placeholderTextColor="#999"
+          placeholderTextColor={isDark ? "#888" : "#999"}
           multiline
           numberOfLines={3}
         />
@@ -395,5 +437,43 @@ const styles = StyleSheet.create({
     color: "#666",
     fontSize: 16,
     fontWeight: "600",
+  },
+  // Dark mode styles
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  sectionDark: {
+    backgroundColor: "#1c1c1e",
+  },
+  labelDark: {
+    color: "#fff",
+  },
+  hintDark: {
+    color: "#888",
+  },
+  inputDark: {
+    backgroundColor: "#1c1c1e",
+    borderColor: "#333",
+    color: "#fff",
+  },
+  dateButtonDark: {
+    backgroundColor: "#1c1c1e",
+    borderColor: "#333",
+  },
+  dateButtonTextDark: {
+    color: "#fff",
+  },
+  clearButtonDark: {
+    backgroundColor: "#2c2c2e",
+  },
+  clearButtonTextDark: {
+    color: "#aaa",
+  },
+  addDueDateButtonDark: {
+    backgroundColor: "#2c2c2e",
+    borderColor: "#444",
+  },
+  addDueDateButtonTextDark: {
+    color: "#64B5F6",
   },
 });

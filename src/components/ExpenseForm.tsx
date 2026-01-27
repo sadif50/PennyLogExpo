@@ -1,14 +1,15 @@
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Category } from "@/src/types/expense";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import React, { useState } from "react";
 import {
-    Alert,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { CategoryPicker } from "./CategoryPicker";
 
@@ -35,6 +36,8 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const [formData, setFormData] = useState<ExpenseFormData>({
     title: "",
     amount: "",
@@ -88,20 +91,22 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.section}>
-        <Text style={styles.label}>Title *</Text>
+        <Text style={[styles.label, isDark && styles.labelDark]}>Title *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, isDark && styles.inputDark]}
           placeholder="e.g., Lunch at Cafe"
+          placeholderTextColor={isDark ? "#888" : "#999"}
           value={formData.title}
           onChangeText={(text) => setFormData({ ...formData, title: text })}
         />
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.label}>Amount *</Text>
+        <Text style={[styles.label, isDark && styles.labelDark]}>Amount *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, isDark && styles.inputDark]}
           placeholder="0.00"
+          placeholderTextColor={isDark ? "#888" : "#999"}
           keyboardType="decimal-pad"
           value={formData.amount}
           onChangeText={(text) => setFormData({ ...formData, amount: text })}
@@ -109,7 +114,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.label}>Category</Text>
+        <Text style={[styles.label, isDark && styles.labelDark]}>Category</Text>
         <CategoryPicker
           selectedCategory={formData.category}
           onSelectCategory={(category) =>
@@ -119,12 +124,12 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.label}>Date</Text>
+        <Text style={[styles.label, isDark && styles.labelDark]}>Date</Text>
         <TouchableOpacity
-          style={styles.dateButton}
+          style={[styles.dateButton, isDark && styles.dateButtonDark]}
           onPress={() => setShowDatePicker(true)}
         >
-          <Text style={styles.dateText}>
+          <Text style={[styles.dateText, isDark && styles.dateTextDark]}>
             {formData.date.toLocaleDateString()}
           </Text>
         </TouchableOpacity>
@@ -140,10 +145,13 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.label}>Note (Optional)</Text>
+        <Text style={[styles.label, isDark && styles.labelDark]}>
+          Note (Optional)
+        </Text>
         <TextInput
-          style={[styles.input, styles.noteInput]}
+          style={[styles.input, styles.noteInput, isDark && styles.inputDark]}
           placeholder="Add a note..."
+          placeholderTextColor={isDark ? "#888" : "#999"}
           value={formData.note}
           onChangeText={(text) => setFormData({ ...formData, note: text })}
           multiline
@@ -221,5 +229,21 @@ const styles = StyleSheet.create({
     color: "#007AFF",
     fontSize: 16,
     fontWeight: "500",
+  },
+  // Dark mode styles
+  labelDark: {
+    color: "#fff",
+  },
+  inputDark: {
+    backgroundColor: "#1c1c1e",
+    borderColor: "#333",
+    color: "#fff",
+  },
+  dateButtonDark: {
+    backgroundColor: "#1c1c1e",
+    borderColor: "#333",
+  },
+  dateTextDark: {
+    color: "#fff",
   },
 });
