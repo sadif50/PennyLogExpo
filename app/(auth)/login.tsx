@@ -48,7 +48,7 @@ export default function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, isDark && styles.containerDark]}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -59,11 +59,14 @@ export default function LoginScreen() {
               style={styles.logo}
               resizeMode="contain"
             />
-            <Text style={styles.appName}>PennyLog</Text>
           </View>
 
-          <Text style={styles.title}>Welcome Back!</Text>
-          <Text style={styles.subtitle}>Sign in to continue</Text>
+          <Text style={[styles.title, isDark && styles.titleDark]}>
+            Welcome Back!
+          </Text>
+          <Text style={[styles.subtitle, isDark && styles.subtitleDark]}>
+            Sign in to continue
+          </Text>
 
           <View style={styles.form}>
             <TextInput
@@ -134,11 +137,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     marginBottom: 12,
-  },
-  appName: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#007AFF",
+    borderRadius: 20,
   },
   title: {
     fontSize: 32,
@@ -189,6 +188,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   // Dark mode styles
+  containerDark: {
+    backgroundColor: "#000",
+  },
+  titleDark: {
+    color: "#fff",
+  },
+  subtitleDark: {
+    color: "#aaa",
+  },
   inputDark: {
     backgroundColor: "#1c1c1e",
     borderColor: "#333",
