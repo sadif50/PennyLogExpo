@@ -22,6 +22,7 @@ interface SettingsContextType {
   updateBudget: (budget: number) => Promise<void>;
   addDeposit: (amount: number) => Promise<void>;
   setDeposit: (balance: number) => Promise<void>;
+  adjustDepositBalance: (amount: number) => Promise<void>;
   updateCurrency: (currency: Currency) => Promise<void>;
   refreshSettings: () => Promise<void>;
   checkAndRolloverMonth: (
@@ -116,6 +117,20 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
     [refreshSettings],
   );
 
+  const adjustDepositBalance = useCallback(
+    async (amount: number) => {
+      try {
+        const newBalance = settings.depositBalance + amount;
+        await setDepositBalance(newBalance);
+        await refreshSettings();
+      } catch (error) {
+        console.error("Failed to adjust deposit balance:", error);
+        throw error;
+      }
+    },
+    [settings.depositBalance, refreshSettings],
+  );
+
   const updateCurrency = useCallback(
     async (currency: Currency) => {
       try {
@@ -152,6 +167,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
         updateBudget,
         addDeposit,
         setDeposit,
+        adjustDepositBalance,
         updateCurrency,
         refreshSettings,
         checkAndRolloverMonth,

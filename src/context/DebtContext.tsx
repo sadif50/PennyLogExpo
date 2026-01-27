@@ -3,22 +3,42 @@
  * Global state management for debt transactions
  */
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { DebtTransaction, NewDebtTransaction, DebtSummary } from '../types/debt';
-import { saveDebts, loadDebts } from '../storage/debtStorage';
-import { getDebtSummary, getOverdueDebts, sortDebtsByDate } from '../utils/debtCalculations';
-import { syncDebts, syncSingleDebt, deleteDebtFromServer, settleDebtOnServer } from '../services/debtSyncService';
+import React, {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import {
+  deleteDebtFromServer,
+  settleDebtOnServer,
+  syncDebts,
+  syncSingleDebt,
+} from "../services/debtSyncService";
+import { loadDebts, saveDebts } from "../storage/debtStorage";
+import {
+  DebtSummary,
+  DebtTransaction,
+  NewDebtTransaction,
+} from "../types/debt";
+import {
+  getDebtSummary,
+  getOverdueDebts,
+  sortDebtsByDate,
+} from "../utils/debtCalculations";
+import { useSettings } from "./SettingsContext";
 
 interface DebtContextType {
   debts: DebtTransaction[];
   isLoading: boolean;
-  
+
   // Actions
   addDebt: (debt: NewDebtTransaction) => Promise<void>;
   settleDebt: (id: string) => Promise<void>;
   deleteDebt: (id: string) => Promise<void>;
   refreshDebts: () => Promise<void>;
-  
+
   // Computed values
   getPendingGiven: () => number;
   getPendingTaken: () => number;
@@ -32,6 +52,7 @@ const DebtContext = createContext<DebtContextType | undefined>(undefined);
 export const DebtProvider = ({ children }: { children: ReactNode }) => {
   const [debts, setDebts] = useState<DebtTransaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { adjustDepositBalance } = useSettings();
 
   // Load debts on mount
   useEffect(() => {
@@ -44,17 +65,29 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
   const loadDebtsFromStorage = async () => {
     try {
       setIsLoading(true);
-      
-      // Try to sync with server first
-      await syncDebts();
-      
-      // Load from storage (will have synced data if online)
-      const loadedDebts = await loadDebts();
-      const sortedDebts = sortDebtsByDate(loadedDebts);
+
+      // Load from storage first
+      let loadedDebts = await loadDebts();
+      let sortedDebts = sortDebtsByDate(loadedDebts);
       setDebts(sortedDebts);
+      setIsLoading(false);
+
+      // Try to sync with server in background
+      syncDebts()
+        .then(async (result) => {
+          if (result.success) {
+            console.log(`Synced ${result.syncedCount} debts`);
+            // Reload from storage after successful sync
+            const refreshedDebts = await loadDebts();
+            const sortedRefreshed = sortDebtsByDate(refreshedDebts);
+            setDebts(sortedRefreshed);
+          } else {
+            console.log("Debt sync skipped:", result.error);
+          }
+        })
+        .catch((err) => console.log("Debt sync error:", err));
     } catch (error) {
-      console.error('Error loading debts:', error);
-    } finally {
+      console.error("Error loading debts:", error);
       setIsLoading(false);
     }
   };
@@ -67,7 +100,7 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
       const debt: DebtTransaction = {
         ...newDebt,
         id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-        status: 'PENDING',
+        status: "PENDING",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
@@ -75,11 +108,22 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
       const updatedDebts = sortDebtsByDate([...debts, debt]);
       setDebts(updatedDebts);
       await saveDebts(updatedDebts);
-      
+
+      // Adjust deposit balance based on debt type
+      if (debt.type === "GIVEN") {
+        // Money given (lent out) - deduct from deposit
+        await adjustDepositBalance(-debt.amount);
+      } else if (debt.type === "TAKEN") {
+        // Money taken (borrowed) - add to deposit
+        await adjustDepositBalance(debt.amount);
+      }
+
       // Sync to server in background
-      syncSingleDebt(debt).catch(err => console.error('Background sync failed:', err));
+      syncSingleDebt(debt).catch((err) =>
+        console.error("Background sync failed:", err),
+      );
     } catch (error) {
-      console.error('Error adding debt:', error);
+      console.error("Error adding debt:", error);
       throw error;
     }
   };
@@ -89,11 +133,19 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
    */
   const settleDebt = async (id: string): Promise<void> => {
     try {
-      const updatedDebts = debts.map(debt => {
-        if (debt.id === id && debt.status === 'PENDING') {
+      // Find the debt to settle
+      const debtToSettle = debts.find(
+        (d) => d.id === id && d.status === "PENDING",
+      );
+      if (!debtToSettle) {
+        throw new Error("Debt not found or already settled");
+      }
+
+      const updatedDebts = debts.map((debt) => {
+        if (debt.id === id && debt.status === "PENDING") {
           return {
             ...debt,
-            status: 'SETTLED' as const,
+            status: "SETTLED" as const,
             settledDate: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
           };
@@ -103,11 +155,22 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
 
       setDebts(updatedDebts);
       await saveDebts(updatedDebts);
-      
+
+      // Adjust deposit balance when settled
+      if (debtToSettle.type === "GIVEN") {
+        // Money given is returned - add back to deposit
+        await adjustDepositBalance(debtToSettle.amount);
+      } else if (debtToSettle.type === "TAKEN") {
+        // Money taken is paid back - deduct from deposit
+        await adjustDepositBalance(-debtToSettle.amount);
+      }
+
       // Sync to server in background
-      settleDebtOnServer(id).catch(err => console.error('Background settle sync failed:', err));
+      settleDebtOnServer(id).catch((err) =>
+        console.error("Background settle sync failed:", err),
+      );
     } catch (error) {
-      console.error('Error settling debt:', error);
+      console.error("Error settling debt:", error);
       throw error;
     }
   };
@@ -117,14 +180,16 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
    */
   const deleteDebt = async (id: string): Promise<void> => {
     try {
-      const updatedDebts = debts.filter(debt => debt.id !== id);
+      const updatedDebts = debts.filter((debt) => debt.id !== id);
       setDebts(updatedDebts);
       await saveDebts(updatedDebts);
-      
+
       // Sync deletion to server in background
-      deleteDebtFromServer(id).catch(err => console.error('Background delete sync failed:', err));
+      deleteDebtFromServer(id).catch((err) =>
+        console.error("Background delete sync failed:", err),
+      );
     } catch (error) {
-      console.error('Error deleting debt:', error);
+      console.error("Error deleting debt:", error);
       throw error;
     }
   };
@@ -141,7 +206,7 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
    */
   const getPendingGiven = (): number => {
     return debts
-      .filter(debt => debt.type === 'GIVEN' && debt.status === 'PENDING')
+      .filter((debt) => debt.type === "GIVEN" && debt.status === "PENDING")
       .reduce((sum, debt) => sum + debt.amount, 0);
   };
 
@@ -150,7 +215,7 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
    */
   const getPendingTaken = (): number => {
     return debts
-      .filter(debt => debt.type === 'TAKEN' && debt.status === 'PENDING')
+      .filter((debt) => debt.type === "TAKEN" && debt.status === "PENDING")
       .reduce((sum, debt) => sum + debt.amount, 0);
   };
 
@@ -198,7 +263,7 @@ export const DebtProvider = ({ children }: { children: ReactNode }) => {
 export const useDebts = (): DebtContextType => {
   const context = useContext(DebtContext);
   if (context === undefined) {
-    throw new Error('useDebts must be used within a DebtProvider');
+    throw new Error("useDebts must be used within a DebtProvider");
   }
   return context;
 };

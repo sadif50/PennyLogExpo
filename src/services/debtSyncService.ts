@@ -23,7 +23,7 @@ const getAuthToken = async (): Promise<string | null> => {
   try {
     const AsyncStorage =
       require("@react-native-async-storage/async-storage").default;
-    return await AsyncStorage.getItem("@pennylog_token");
+    return await AsyncStorage.getItem("@pennylog_auth_token");
   } catch (error) {
     console.error("Error getting auth token:", error);
     return null;
