@@ -3,6 +3,7 @@ import NetInfo from "@react-native-community/netinfo";
 import { loadExpenses, saveExpenses } from "../storage/expenseStorage";
 import { Expense } from "../types/expense";
 import { ApiService } from "./apiService";
+import { AuthService } from "./authService";
 
 const SYNC_STATUS_KEY = "@pennylog_sync_status";
 
@@ -192,6 +193,13 @@ export class SyncService {
 
   // Auto-sync on app open (non-blocking)
   static async autoSync(): Promise<void> {
+    // Check if user is authenticated first
+    const isAuthenticated = await AuthService.isAuthenticated();
+    if (!isAuthenticated) {
+      console.log("⏭️ Skipping auto-sync: User not authenticated");
+      return;
+    }
+
     // Check if auto-sync is needed (12 hours interval)
     const shouldSync = await this.shouldAutoSync();
 

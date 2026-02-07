@@ -18,7 +18,11 @@ export const SyncButton: React.FC = () => {
 
   const handleSync = async () => {
     // Force sync all data: expenses, debts, and settings (ignores 12-hour interval)
-    await Promise.all([syncNow(), forceSyncDebts(), syncFromServer()]);
+    try {
+      await Promise.all([syncNow(), forceSyncDebts(), syncFromServer()]);
+    } catch (error) {
+      console.error("Manual sync failed:", error);
+    }
   };
 
   const getLastSyncText = () => {

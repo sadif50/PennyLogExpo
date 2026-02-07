@@ -8,6 +8,7 @@ import NetInfo from "@react-native-community/netinfo";
 import { loadDebts, saveDebts } from "../storage/debtStorage";
 import { DebtTransaction } from "../types/debt";
 import { API_BASE_URL } from "../utils/apiConfig";
+import { AuthService } from "./authService";
 
 const DEBT_SYNC_STATUS_KEY = "@pennylog_debt_sync_status";
 
@@ -84,11 +85,48 @@ const isOnline = async (): Promise<boolean> => {
  */
 const getAuthToken = async (): Promise<string | null> => {
   try {
-    return await AsyncStorage.getItem("@pennylog_auth_token");
+    return await AuthService.getToken();
   } catch (error) {
     console.error("Error getting auth token:", error);
     return null;
   }
+};
+
+/**
+ * Generic fetch wrapper with token refresh on 401/403
+ */
+const fetchWithRetry = async (
+  url: string,
+  options: RequestInit = {},
+  retried = false,
+): Promise<Response> => {
+  const token = await getAuthToken();
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+    ...(token && { Authorization: `Bearer ${token}` }),
+    ...(options.headers || {}),
+  };
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  // If we get 401/403 and haven't retried yet, try to refresh token
+  if ((response.status === 401 || response.status === 403) && !retried) {
+    try {
+      console.log("🔄 Token expired, attempting refresh...");
+      await AuthService.refreshToken();
+      // Retry the request with the new token
+      return fetchWithRetry(url, options, true);
+    } catch (error) {
+      console.error("❌ Token refresh failed, signing out...");
+      await AuthService.removeToken();
+      throw new Error("Session expired. Please sign in again.");
+    }
+  }
+
+  return response;
 };
 
 /**
@@ -157,12 +195,8 @@ export const syncDebts = async (): Promise<{
     const localDebts = await loadDebts();
 
     // Push local debts to server (bulk sync)
-    const response = await fetch(`${API_BASE_URL}/debts/sync`, {
+    const response = await fetchWithRetry(`${API_BASE_URL}/debts/sync`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
       body: JSON.stringify({
         debts: localDebts.map((debt) => ({
           id: debt.id,
@@ -186,11 +220,8 @@ export const syncDebts = async (): Promise<{
     }
 
     // Pull debts from server
-    const serverResponse = await fetch(`${API_BASE_URL}/debts`, {
+    const serverResponse = await fetchWithRetry(`${API_BASE_URL}/debts`, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
     });
 
     if (!serverResponse.ok) {
@@ -282,12 +313,8 @@ export const syncSingleDebt = async (
       return false;
     }
 
-    const response = await fetch(`${API_BASE_URL}/debts`, {
+    const response = await fetchWithRetry(`${API_BASE_URL}/debts`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
       body: JSON.stringify({
         id: debt.id,
         type: debt.type,
@@ -327,11 +354,8 @@ export const deleteDebtFromServer = async (
       return false;
     }
 
-    const response = await fetch(`${API_BASE_URL}/debts/${debtId}`, {
+    const response = await fetchWithRetry(`${API_BASE_URL}/debts/${debtId}`, {
       method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
     });
 
     return response.ok;
@@ -356,12 +380,12 @@ export const settleDebtOnServer = async (debtId: string): Promise<boolean> => {
       return false;
     }
 
-    const response = await fetch(`${API_BASE_URL}/debts/${debtId}/settle`, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${token}`,
+    const response = await fetchWithRetry(
+      `${API_BASE_URL}/debts/${debtId}/settle`,
+      {
+        method: "PUT",
       },
-    });
+    );
 
     return response.ok;
   } catch (error) {

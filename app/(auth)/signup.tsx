@@ -1,5 +1,6 @@
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAuth } from "@/src/context/AuthContext";
+import { useDebts } from "@/src/context/DebtContext";
 import { useExpenses } from "@/src/context/ExpenseContext";
 import { router } from "expo-router";
 import React, { useState } from "react";
@@ -24,6 +25,7 @@ export default function SignupScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const { signUp, isLoading } = useAuth();
   const { onAuthSuccess } = useExpenses();
+  const { forceSyncDebts } = useDebts();
 
   const handleSignup = async () => {
     if (!email || !password || !confirmPassword) {
@@ -43,7 +45,7 @@ export default function SignupScreen() {
 
     try {
       await signUp({ email: email.trim(), password });
-      await onAuthSuccess();
+      await Promise.all([onAuthSuccess(), forceSyncDebts()]);
       router.replace("/(tabs)");
     } catch (error) {
       Alert.alert(

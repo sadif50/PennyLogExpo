@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiService } from "../services/apiService";
+import { AuthService } from "../services/authService";
 import { Settings } from "../types/settings";
 import { getCurrentMonthKey } from "../utils/date";
 
@@ -154,6 +155,14 @@ export const rolloverToNewMonth = async (
 
 export const syncSettingsFromServer = async (): Promise<Settings> => {
   try {
+    // Check if user is authenticated
+    const isAuthenticated = await AuthService.isAuthenticated();
+    if (!isAuthenticated) {
+      console.log("⏭️ Cannot sync settings: User not authenticated");
+      // Return local settings if not authenticated
+      return await loadSettings();
+    }
+
     const serverSettings = await ApiService.fetchSettings();
     await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(serverSettings));
     // Update last sync time
@@ -171,6 +180,14 @@ export const syncSettingsFromServer = async (): Promise<Settings> => {
  */
 export const autoSyncSettings = async (): Promise<Settings> => {
   try {
+    // Check if user is authenticated first
+    const isAuthenticated = await AuthService.isAuthenticated();
+    if (!isAuthenticated) {
+      console.log("⏭️ Skipping settings auto-sync: User not authenticated");
+      // Return local settings if not authenticated
+      return await loadSettings();
+    }
+
     const should = await shouldAutoSync();
     if (!should) {
       // If not time to sync yet, return local settings
