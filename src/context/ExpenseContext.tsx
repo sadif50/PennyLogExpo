@@ -1,17 +1,17 @@
 import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
 } from "react";
 import { ApiService } from "../services/apiService";
 import { SyncService, SyncStatus } from "../services/syncService";
 import { loadExpenses, saveExpenses } from "../storage/expenseStorage";
 import { Expense, MonthlySummary, YearlySummary } from "../types/expense";
 import {
-    calculateMonthlySummary,
-    calculateYearlySummary,
+  calculateMonthlySummary,
+  calculateYearlySummary,
 } from "../utils/calculations";
 import { sortByDateDesc } from "../utils/date";
 
@@ -155,8 +155,13 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
       );
       setExpenses(sorted);
 
-      const status = await SyncService.getSyncStatus();
-      setSyncStatus(status);
+      // Update state immediately with fresh timestamp instead of reading from AsyncStorage
+      const currentTime = new Date().toISOString();
+      setSyncStatus({
+        isSyncing: false,
+        lastSync: currentTime,
+        error: null,
+      });
     } catch (error) {
       console.error("Manual sync failed:", error);
       const status = await SyncService.getSyncStatus();
@@ -174,8 +179,13 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
       );
       setExpenses(sorted);
 
-      const status = await SyncService.getSyncStatus();
-      setSyncStatus(status);
+      // Update state immediately with fresh timestamp
+      const currentTime = new Date().toISOString();
+      setSyncStatus({
+        isSyncing: false,
+        lastSync: currentTime,
+        error: null,
+      });
     } catch (error) {
       console.error("Auth sync failed:", error);
     } finally {

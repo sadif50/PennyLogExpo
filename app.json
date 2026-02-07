@@ -2,7 +2,7 @@
   "expo": {
     "name": "PennyLog",
     "slug": "PennyLog",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "pennylog",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.sujan.pennylog",
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
