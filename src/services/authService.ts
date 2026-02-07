@@ -25,15 +25,52 @@ export class AuthService {
       body: JSON.stringify({ email, password }),
     });
 
+    console.log(
+      "[SignUp] Response status:",
+      response.status,
+      "ok:",
+      response.ok,
+    );
+
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.error || "Failed to sign up");
     }
 
     const data = await response.json();
-    await this.saveTokens(data.accessToken, data.refreshToken);
+    console.log("[SignUp] Received data:", {
+      hasAccessToken: !!data.accessToken,
+      hasToken: !!data.token,
+      hasAccessTokenUnderscore: !!data.access_token,
+      hasUser: !!data.user,
+      dataKeys: Object.keys(data),
+    });
+
+    // Handle multiple token field name formats
+    let accessToken = data.accessToken || data.token || data.access_token;
+    let refreshToken = data.refreshToken || data.refresh_token;
+
+    // If no separate refresh token, use the same token for both
+    if (!refreshToken && accessToken) {
+      refreshToken = accessToken;
+    }
+
+    if (!accessToken) {
+      console.error(
+        "[SignUp] No token found in response. Full data:",
+        JSON.stringify(data),
+      );
+      throw new Error("Server returned invalid authentication response");
+    }
+
+    console.log("[SignUp] Tokens extracted successfully");
+    await this.saveTokens(accessToken, refreshToken);
     await this.saveUser(data.user);
-    return data;
+    return {
+      accessToken,
+      refreshToken: refreshToken || accessToken,
+      user: data.user,
+    };
   }
 
   // Sign in existing user
@@ -49,15 +86,52 @@ export class AuthService {
       body: JSON.stringify({ email, password }),
     });
 
+    console.log(
+      "[SignIn] Response status:",
+      response.status,
+      "ok:",
+      response.ok,
+    );
+
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.error || "Failed to sign in");
     }
 
     const data = await response.json();
-    await this.saveTokens(data.accessToken, data.refreshToken);
+    console.log("[SignIn] Received data:", {
+      hasAccessToken: !!data.accessToken,
+      hasToken: !!data.token,
+      hasAccessTokenUnderscore: !!data.access_token,
+      hasUser: !!data.user,
+      dataKeys: Object.keys(data),
+    });
+
+    // Handle multiple token field name formats
+    let accessToken = data.accessToken || data.token || data.access_token;
+    let refreshToken = data.refreshToken || data.refresh_token;
+
+    // If no separate refresh token, use the same token for both
+    if (!refreshToken && accessToken) {
+      refreshToken = accessToken;
+    }
+
+    if (!accessToken) {
+      console.error(
+        "[SignIn] No token found in response. Full data:",
+        JSON.stringify(data),
+      );
+      throw new Error("Server returned invalid authentication response");
+    }
+
+    console.log("[SignIn] Tokens extracted successfully");
+    await this.saveTokens(accessToken, refreshToken);
     await this.saveUser(data.user);
-    return data;
+    return {
+      accessToken,
+      refreshToken: refreshToken || accessToken,
+      user: data.user,
+    };
   }
 
   // Refresh access token
@@ -83,8 +157,23 @@ export class AuthService {
       }
 
       const data = await response.json();
-      await this.saveTokens(data.accessToken, data.refreshToken);
-      return data.accessToken;
+
+      // Handle multiple token field name formats
+      let newAccessToken = data.accessToken || data.token || data.access_token;
+      let newRefreshToken = data.refreshToken || data.refresh_token;
+
+      // If no separate refresh token, use the same token for both
+      if (!newRefreshToken && newAccessToken) {
+        newRefreshToken = newAccessToken;
+      }
+
+      if (!newAccessToken) {
+        await this.removeToken();
+        throw new Error("Server returned invalid refresh response");
+      }
+
+      await this.saveTokens(newAccessToken, newRefreshToken);
+      return newAccessToken;
     } catch (error) {
       // On any refresh error, clear tokens and sign out
       await this.removeToken();
@@ -94,11 +183,16 @@ export class AuthService {
 
   // Save both tokens to storage
   static async saveTokens(
-    accessToken: string,
-    refreshToken: string,
+    accessToken: string | null | undefined,
+    refreshToken: string | null | undefined,
   ): Promise<void> {
+    if (!accessToken) {
+      throw new Error("Cannot save null or undefined access token");
+    }
+    // If refresh token is not provided, use access token as fallback
+    const tokenToSave = refreshToken || accessToken;
     await AsyncStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-    await AsyncStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    await AsyncStorage.setItem(REFRESH_TOKEN_KEY, tokenToSave);
   }
 
   // Save token to storage (for backwards compatibility)
