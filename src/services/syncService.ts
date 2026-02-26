@@ -14,6 +14,9 @@ export interface SyncStatus {
 }
 
 export class SyncService {
+  private static syncPromise: Promise<Expense[]> | null = null;
+  private static statusUpdateQueue: Promise<void> = Promise.resolve();
+
   // Get current sync status
   static async getSyncStatus(): Promise<SyncStatus> {
     try {
@@ -34,13 +37,37 @@ export class SyncService {
 
   // Update sync status
   static async updateSyncStatus(status: Partial<SyncStatus>): Promise<void> {
-    try {
-      const currentStatus = await this.getSyncStatus();
-      const newStatus = { ...currentStatus, ...status };
-      await AsyncStorage.setItem(SYNC_STATUS_KEY, JSON.stringify(newStatus));
-    } catch (error) {
-      console.error("Error updating sync status:", error);
-    }
+    this.statusUpdateQueue = this.statusUpdateQueue.then(async () => {
+      try {
+        const currentStatus = await this.getSyncStatus();
+        const mergedStatus = { ...currentStatus, ...status };
+
+        // Prevent timestamp regressions from out-of-order async writes.
+        const currentTime = currentStatus.lastSync
+          ? new Date(currentStatus.lastSync).getTime()
+          : -1;
+        const nextTime = mergedStatus.lastSync
+          ? new Date(mergedStatus.lastSync).getTime()
+          : -1;
+
+        if (
+          Number.isFinite(currentTime) &&
+          Number.isFinite(nextTime) &&
+          nextTime < currentTime
+        ) {
+          mergedStatus.lastSync = currentStatus.lastSync;
+        }
+
+        await AsyncStorage.setItem(
+          SYNC_STATUS_KEY,
+          JSON.stringify(mergedStatus),
+        );
+      } catch (error) {
+        console.error("Error updating sync status:", error);
+      }
+    });
+
+    await this.statusUpdateQueue;
   }
 
   // Check if device has internet connection
@@ -72,6 +99,10 @@ export class SyncService {
     try {
       // Load local expenses
       const localExpenses = await loadExpenses();
+
+      console.log(
+        `📤 Syncing ${JSON.stringify(localExpenses)} local expenses to server...`,
+      );
 
       if (localExpenses.length === 0) {
         console.log("ℹ️ No local expenses to sync");
@@ -162,22 +193,33 @@ export class SyncService {
 
   // Full bidirectional sync
   static async fullSync(): Promise<Expense[]> {
+    if (this.syncPromise) {
+      console.log("⏭️ Sync already in progress, reusing existing sync task");
+      return this.syncPromise;
+    }
+
     console.log("🔄 Starting full bidirectional sync...");
 
-    try {
-      // First sync local changes to server
-      await this.syncToServer();
+    this.syncPromise = (async () => {
+      try {
+        // First sync local changes to server
+        await this.syncToServer();
 
-      // Then sync server data back to local
-      const expenses = await this.syncFromServer();
+        // Then sync server data back to local
+        const expenses = await this.syncFromServer();
 
-      console.log("✅ Full sync completed successfully");
-      return expenses;
-    } catch (error) {
-      console.error("❌ Full sync failed:", error);
-      // Return local data on failure
-      return loadExpenses();
-    }
+        console.log("✅ Full sync completed successfully");
+        return expenses;
+      } catch (error) {
+        console.error("❌ Full sync failed:", error);
+        // Return local data on failure
+        return loadExpenses();
+      } finally {
+        this.syncPromise = null;
+      }
+    })();
+
+    return this.syncPromise;
   }
 
   // Merge local and server expenses (simple merge - server wins on conflicts)
@@ -197,6 +239,12 @@ export class SyncService {
     const isAuthenticated = await AuthService.isAuthenticated();
     if (!isAuthenticated) {
       console.log("⏭️ Skipping auto-sync: User not authenticated");
+      return;
+    }
+
+    const currentStatus = await this.getSyncStatus();
+    if (currentStatus.isSyncing || this.syncPromise) {
+      console.log("⏭️ Skipping auto-sync: Sync already in progress");
       return;
     }
 
@@ -226,6 +274,9 @@ export class SyncService {
 
       // Calculate time difference
       const lastSyncTime = new Date(status.lastSync).getTime();
+      if (!Number.isFinite(lastSyncTime)) {
+        return true;
+      }
       const currentTime = new Date().getTime();
       const hoursSinceLastSync =
         (currentTime - lastSyncTime) / (1000 * 60 * 60);

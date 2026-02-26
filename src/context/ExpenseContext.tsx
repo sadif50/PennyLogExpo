@@ -53,23 +53,6 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
 
       const status = await SyncService.getSyncStatus();
       setSyncStatus(status);
-
-      // Trigger auto-sync if needed (12-hour interval)
-      SyncService.autoSync()
-        .then(async () => {
-          // Refresh expenses after auto-sync completes
-          const syncedExpenses = await loadExpenses();
-          const sortedSynced = syncedExpenses.sort((a, b) =>
-            sortByDateDesc(a.date, b.date),
-          );
-          setExpenses(sortedSynced);
-
-          const updatedStatus = await SyncService.getSyncStatus();
-          setSyncStatus(updatedStatus);
-        })
-        .catch((error) => {
-          console.log("Auto-sync in background failed:", error.message);
-        });
     } catch (error) {
       console.error("Failed to load expenses:", error);
       setExpenses([]);
@@ -80,6 +63,22 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     loadExpensesFromStorage();
+
+    // Run auto-sync only on provider initialization.
+    SyncService.autoSync()
+      .then(async () => {
+        const syncedExpenses = await loadExpenses();
+        const sortedSynced = syncedExpenses.sort((a, b) =>
+          sortByDateDesc(a.date, b.date),
+        );
+        setExpenses(sortedSynced);
+
+        const updatedStatus = await SyncService.getSyncStatus();
+        setSyncStatus(updatedStatus);
+      })
+      .catch((error) => {
+        console.log("Auto-sync in background failed:", error.message);
+      });
   }, [loadExpensesFromStorage]);
 
   const addExpense = useCallback(
@@ -150,18 +149,15 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       setSyncStatus((prev) => ({ ...prev, isSyncing: true }));
       const syncedExpenses = await SyncService.fullSync();
+
       const sorted = syncedExpenses.sort((a, b) =>
         sortByDateDesc(a.date, b.date),
       );
+
       setExpenses(sorted);
 
-      // Update state immediately with fresh timestamp instead of reading from AsyncStorage
-      const currentTime = new Date().toISOString();
-      setSyncStatus({
-        isSyncing: false,
-        lastSync: currentTime,
-        error: null,
-      });
+      const updatedStatus = await SyncService.getSyncStatus();
+      setSyncStatus(updatedStatus);
     } catch (error) {
       console.error("Manual sync failed:", error);
       const status = await SyncService.getSyncStatus();
@@ -179,13 +175,8 @@ export const ExpenseProvider: React.FC<{ children: React.ReactNode }> = ({
       );
       setExpenses(sorted);
 
-      // Update state immediately with fresh timestamp
-      const currentTime = new Date().toISOString();
-      setSyncStatus({
-        isSyncing: false,
-        lastSync: currentTime,
-        error: null,
-      });
+      const status = await SyncService.getSyncStatus();
+      setSyncStatus(status);
     } catch (error) {
       console.error("Auth sync failed:", error);
     } finally {

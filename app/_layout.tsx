@@ -37,7 +37,7 @@ function RootNavigator() {
       // Redirect to tabs if authenticated
       router.replace("/(tabs)");
     }
-  }, [isAuthenticated, segments, isLoading]);
+  }, [isAuthenticated, segments, isLoading, router]);
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>

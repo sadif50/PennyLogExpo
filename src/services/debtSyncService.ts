@@ -119,7 +119,7 @@ const fetchWithRetry = async (
       await AuthService.refreshToken();
       // Retry the request with the new token
       return fetchWithRetry(url, options, true);
-    } catch (error) {
+    } catch {
       console.error("❌ Token refresh failed, signing out...");
       await AuthService.removeToken();
       throw new Error("Session expired. Please sign in again.");

@@ -30,7 +30,7 @@ interface SettingsContextType {
     currentMonth: string,
     lastMonthRemainingBalance: number,
   ) => Promise<void>;
-  syncFromServer: () => Promise<void>;
+  syncFromServer: () => Promise<Settings>;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(
@@ -76,18 +76,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
     const initializeSettings = async () => {
       try {
         setIsLoading(true);
-
-        // Try to auto-sync from server first (respects 12-hour interval)
-        try {
-          const serverSettings = await autoSyncSettings();
-          setSettings(serverSettings);
-          console.log("Settings initialized with auto-sync");
-        } catch (syncError) {
-          console.log("Auto-sync failed, loading local settings");
-          // If auto-sync fails, load local settings
-          const localSettings = await loadSettings();
-          setSettings(localSettings);
-        }
+        // autoSyncSettings already falls back to local settings on failure.
+        const serverSettings = await autoSyncSettings();
+        setSettings(serverSettings);
+        console.log("Settings initialized with auto-sync");
       } catch (error) {
         console.error("Failed to initialize settings:", error);
       } finally {
@@ -140,15 +132,15 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({
   const adjustDepositBalance = useCallback(
     async (amount: number) => {
       try {
-        const newBalance = settings.depositBalance + amount;
-        await setDepositBalance(newBalance);
+        // Use additive storage update to avoid stale-state overwrite races.
+        await addToDepositBalance(amount);
         await refreshSettings();
       } catch (error) {
         console.error("Failed to adjust deposit balance:", error);
         throw error;
       }
     },
-    [settings.depositBalance, refreshSettings],
+    [refreshSettings],
   );
 
   const updateCurrency = useCallback(

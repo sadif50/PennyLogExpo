@@ -50,7 +50,7 @@ export default function DebtsScreen() {
     try {
       await addDebt(newDebt);
       setShowAddForm(false);
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "Failed to add debt transaction");
     }
   };
@@ -59,7 +59,7 @@ export default function DebtsScreen() {
     try {
       await settleDebt(id);
       Alert.alert("Success", "Debt marked as settled");
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "Failed to settle debt");
     }
   };
@@ -68,7 +68,7 @@ export default function DebtsScreen() {
     try {
       await deleteDebt(id);
       Alert.alert("Success", "Debt deleted");
-    } catch (error) {
+    } catch {
       Alert.alert("Error", "Failed to delete debt");
     }
   };

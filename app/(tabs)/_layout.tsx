@@ -6,16 +6,9 @@ import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useAuth } from "@/src/context/AuthContext";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
-  const { signOut } = useAuth();
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.replace("/(auth)/login");
-  };
 
   return (
     <Tabs

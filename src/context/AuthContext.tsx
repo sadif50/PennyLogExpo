@@ -25,12 +25,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Check authentication on mount
-  useEffect(() => {
-    checkAuth();
-  }, []);
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     try {
       const isAuth = await AuthService.isAuthenticated();
       if (isAuth) {
@@ -52,7 +47,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  // Check authentication on mount
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
   const signUp = useCallback(async (data: SignUpRequest) => {
     try {
@@ -82,11 +82,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const signOut = useCallback(async () => {
     try {
+      setIsLoading(true);
       await AuthService.removeToken();
       setUser(null);
     } catch (error) {
       console.error("Sign out failed:", error);
       throw error;
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 

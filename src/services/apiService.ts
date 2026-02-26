@@ -32,7 +32,7 @@ export class ApiService {
         await AuthService.refreshToken();
         // Retry the request with the new token
         return this.fetchWithRetry(url, options, true);
-      } catch (error) {
+      } catch {
         console.error("❌ Token refresh failed, signing out...");
         await AuthService.removeToken();
         throw new Error("Session expired. Please sign in again.");
@@ -155,7 +155,7 @@ export class ApiService {
       try {
         const r = await fetchWithTimeout(rootHealth);
         if (r.ok) return true;
-      } catch (e) {
+      } catch {
         // ignore and try the api path next
       }
 
