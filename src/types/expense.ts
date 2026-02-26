@@ -15,6 +15,7 @@ export type Category =
 
 export interface Expense {
   id: string;
+  userId?: number;
   title: string;
   amount: number;
   category: Category;

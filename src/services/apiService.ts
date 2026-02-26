@@ -53,6 +53,7 @@ export class ApiService {
     const data = await response.json();
     return data.map((item: any) => ({
       ...item,
+      userId: item.userId ?? item.user_id,
       amount: parseFloat(item.amount), // Ensure amount is a number
     }));
   }
